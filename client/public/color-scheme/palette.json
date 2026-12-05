@@ -1,0 +1,16 @@
+{
+  "name": "Colours Cafe — Plum, Terracotta & Coral",
+  "colors": [
+    { "name": "Deep Plum", "hex": "#77447E", "role": "Primary brand, headings, primary buttons, footer" },
+    { "name": "Terracotta Rust", "hex": "#BA5A4B", "role": "Secondary warm accent, hover states, highlights" },
+    { "name": "Coral Red", "hex": "#F96159", "role": "Vibrant accent, CTAs, eyebrow highlights" },
+    { "name": "Blush Rose", "hex": "#E9B7C7", "role": "Soft borders, badges, card accents" },
+    { "name": "Pale Blush Cream", "hex": "#EEDEE0", "role": "Alternating section backgrounds & soft surfaces" }
+  ],
+  "gradients": [
+    "linear-gradient(135deg, #77447E 0%, #F96159 100%)",
+    "linear-gradient(135deg, #77447E 0%, #BA5A4B 100%)",
+    "linear-gradient(135deg, #BA5A4B 0%, #F96159 100%)",
+    "linear-gradient(135deg, #F96159 0%, #E9B7C7 100%)"
+  ]
+}

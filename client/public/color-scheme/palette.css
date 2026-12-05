@@ -1,0 +1,12 @@
+:root {
+  --palette-plum: #77447E;
+  --palette-terracotta: #BA5A4B;
+  --palette-coral: #F96159;
+  --palette-blush: #E9B7C7;
+  --palette-cream: #EEDEE0;
+
+  --gradient-plum-coral: linear-gradient(135deg, #77447E 0%, #F96159 100%);
+  --gradient-plum-terracotta: linear-gradient(135deg, #77447E 0%, #BA5A4B 100%);
+  --gradient-terracotta-coral: linear-gradient(135deg, #BA5A4B 0%, #F96159 100%);
+  --gradient-coral-blush: linear-gradient(135deg, #F96159 0%, #E9B7C7 100%);
+}

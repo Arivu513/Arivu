@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Educational institution program illustration">
+  <rect width="640" height="400" fill="#FAF7F2"/>
+  <rect x="140" y="110" width="360" height="170" rx="18" fill="#E2EBE4"/>
+  <circle cx="320" cy="145" r="36" fill="#D4A34A" opacity="0.75"/>
+  <text x="320" y="330" text-anchor="middle" font-family="Georgia, serif" font-size="20" fill="#2D4435">Educational Institution Programs</text>
+  <text x="320" y="356" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#4E5651">Replace with school/college workshop photo (.webp)</text>
+</svg>
