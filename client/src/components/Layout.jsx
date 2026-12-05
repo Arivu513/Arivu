@@ -89,6 +89,11 @@ export default function Layout({ children }) {
               <li><Link to="/testimonials" className={`nav-link${isActive('/testimonials') ? ' active' : ''}`}>Testimonials</Link></li>
               <li><Link to="/about" className={`nav-link${isActive('/about') ? ' active' : ''}`}>About Us</Link></li>
               <li><Link to="/blog" className={`nav-link${isActive('/blog') ? ' active' : ''}`}>Blog</Link></li>
+              <li style={{ marginLeft: 8 }}>
+                <Link to="/contact" className="btn btn-primary btn-sm" style={{ textDecoration: 'none' }}>
+                  Contact Us
+                </Link>
+              </li>
             </ul>
           </nav>
 
@@ -134,6 +139,11 @@ export default function Layout({ children }) {
             <li><Link to="/testimonials" className={`nav-mobile-link${isActive('/testimonials') ? ' active' : ''}`}>Testimonials</Link></li>
             <li><Link to="/about" className={`nav-mobile-link${isActive('/about') ? ' active' : ''}`}>About Us</Link></li>
             <li><Link to="/blog" className={`nav-mobile-link${isActive('/blog') ? ' active' : ''}`}>Blog</Link></li>
+            <li style={{ padding: '10px 16px' }}>
+              <Link to="/contact" className="btn btn-primary btn-sm" style={{ width: '100%', justifyContent: 'center', textDecoration: 'none' }}>
+                Contact Us
+              </Link>
+            </li>
           </ul>
         </nav>
       </header>
@@ -164,53 +174,170 @@ export default function Layout({ children }) {
               </Link>
               <p><strong>See | Feel | Shine</strong></p>
               <p>Psychotherapist, counsellor, and corporate/leadership coach in JP Nagar, Bengaluru—supporting individuals, educational institutions, and organisations.</p>
+              <Link
+                to="/for-businesses#business-enquiry"
+                className="btn btn-gold btn-sm"
+                style={{ marginTop: 8 }}
+              >
+                Request a Proposal
+              </Link>
             </div>
             <div>
               <h4>Quick Links</h4>
               <ul className="footer-links">
                 <li><Link to="/">Home</Link></li>
-                <li><Link to="/for-individuals">For Individuals (Therapy)</Link></li>
-                <li><Link to="/educational-institutions">Educational Institution Programs</Link></li>
-                <li><Link to="/for-businesses">For Businesses (Leadership)</Link></li>
-                <li><Link to="/workshops-events">Workshops &amp; Events</Link></li>
+                <li><Link to="/for-individuals">For Individuals</Link></li>
+                <li><Link to="/for-businesses">For Businesses</Link></li>
+                <li><Link to="/educational-institutions">Educational Institutions</Link></li>
               </ul>
             </div>
             <div>
-              <h4>Explore</h4>
+              <h4>More Pages</h4>
               <ul className="footer-links">
+                <li><Link to="/workshops-events">Workshops &amp; Events</Link></li>
                 <li><Link to="/resources">Resources</Link></li>
                 <li><Link to="/news-gallery">In News &amp; Gallery</Link></li>
-                <li><Link to="/testimonials">Testimonials</Link></li>
                 <li><Link to="/about">About Us</Link></li>
-                <li><Link to="/blog">Blog / My Story</Link></li>
-                <li><Link to="/contact">Contact / Book a Session</Link></li>
               </ul>
             </div>
             <div>
               <h4>Contact &amp; Social</h4>
-              <p>Arivu, 720, 8th Main Rd, next to DTDC, Dollar Layout, 3rd Phase, J. P. Nagar, Bengaluru, Karnataka 560078</p>
-              <p>
-                Phone: <a href="tel:+919902591332" style={{ color: '#FBF3DF' }}>+91 99025 91332</a><br />
-                WhatsApp: <a href="https://wa.me/919902591332" target="_blank" rel="noopener noreferrer" style={{ color: '#FBF3DF' }}>Chat on WhatsApp</a><br />
-                Email: <a href="mailto:arivujrp@gmail.com" style={{ color: '#FBF3DF' }}>arivujrp@gmail.com</a>
+              <p style={{ marginBottom: 12 }}>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=Arivu,+720,+8th+Main+Rd,+next+to+DTDC,+Dollar+Layout,+3rd+Phase,+J.+P.+Nagar,+Bengaluru,+Karnataka+560078"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    color: '#EEDEE0',
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                    alignItems: 'flex-start',
+                    gap: 8,
+                    lineHeight: 1.6,
+                  }}
+                  title="Open location in Google Maps"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: 4 }}>
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <span>Arivu, 720, 8th Main Rd, next to DTDC, Dollar Layout, 3rd Phase, J. P. Nagar, Bengaluru, Karnataka 560078</span>
+                </a>
               </p>
-              <p>
-                <a href="https://www.instagram.com/arivujrp/" target="_blank" rel="noopener noreferrer" style={{ color: '#FBF3DF', marginRight: 14 }}>Instagram</a>
-                <a href="https://www.youtube.com/@ArivuJayanti" target="_blank" rel="noopener noreferrer" style={{ color: '#FBF3DF' }}>YouTube</a>
+              <p style={{ marginBottom: 14, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <a
+                  href="tel:+919902591332"
+                  style={{ color: '#FDEAE9', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 8 }}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                  <span>+91 99025 91332</span>
+                </a>
+                <a
+                  href="mailto:arivujrp@gmail.com"
+                  style={{ color: '#FDEAE9', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 8 }}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                  <span>arivujrp@gmail.com</span>
+                </a>
               </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+                <a
+                  href="https://wa.me/919902591332"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="WhatsApp"
+                  title="Chat on WhatsApp"
+                  style={{
+                    color: '#FDEAE9',
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '6px 11px',
+                    borderRadius: 'var(--radius-pill)',
+                    background: 'rgba(255, 255, 255, 0.1)',
+                    fontSize: '0.86rem',
+                  }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                  </svg>
+                  <span>WhatsApp</span>
+                </a>
+                <a
+                  href="https://www.instagram.com/arivujrp/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                  title="Follow on Instagram"
+                  style={{
+                    color: '#FDEAE9',
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '6px 11px',
+                    borderRadius: 'var(--radius-pill)',
+                    background: 'rgba(255, 255, 255, 0.1)',
+                    fontSize: '0.86rem',
+                  }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                  </svg>
+                  <span>Instagram</span>
+                </a>
+                <a
+                  href="https://www.youtube.com/@ArivuJayanti"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="YouTube"
+                  title="Watch on YouTube"
+                  style={{
+                    color: '#FDEAE9',
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '6px 11px',
+                    borderRadius: 'var(--radius-pill)',
+                    background: 'rgba(255, 255, 255, 0.1)',
+                    fontSize: '0.86rem',
+                  }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z" />
+                    <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" />
+                  </svg>
+                  <span>YouTube</span>
+                </a>
+              </div>
             </div>
           </div>
 
-          <div className="crisis-banner" role="note">
-            <strong>Crisis Support:</strong> If you or someone you know is in immediate danger, contact local emergency services (<strong>112</strong>) or a verified mental health helpline immediately:
-            {' '}<strong>Tele-MANAS (Govt. of India): 14416 / 1800-891-4416</strong> · <strong>KIRAN Helpline: 1800-599-0019</strong>.
-          </div>
-
-          <div className="footer-bottom">
+          <div className="footer-bottom" style={{ alignItems: 'center' }}>
             <span>© 2026 Arivu | Jayanthi R Prasad. All rights reserved.</span>
+            <span style={{ display: 'inline-flex', gap: 18, alignItems: 'center' }}>
+              <Link to="/privacy" style={{ color: '#E9B7C7', textDecoration: 'none' }}>Privacy &amp; Disclaimer</Link>
+              <Link to="/terms" style={{ color: '#E9B7C7', textDecoration: 'none' }}>Terms</Link>
+            </span>
             <span>
-              <Link to="/privacy-policy" style={{ color: '#D5DFD7', marginRight: 16 }}>Privacy Policy</Link>
-              <Link to="/terms" style={{ color: '#D5DFD7' }}>Terms &amp; Disclaimer</Link>
+              Powered by{' '}
+              <a
+                href="https://shankaraonline.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: '#FDEAE9', fontWeight: 600, textDecoration: 'none' }}
+              >
+                Shankaraonline.com
+              </a>
             </span>
           </div>
         </div>
@@ -229,7 +356,7 @@ export default function Layout({ children }) {
       {cookieVisible && (
         <div id="cookie-banner" className="cookie-banner visible" role="dialog" aria-label="Cookie consent">
           <p style={{ fontSize: '0.88rem', marginBottom: 12, color: 'var(--color-charcoal)' }}>
-            We use essential cookies to ensure this website functions smoothly. See our <Link to="/privacy-policy">Privacy Policy</Link>.
+            We use essential cookies to ensure this website functions smoothly. See our <Link to="/privacy">Privacy &amp; Disclaimer</Link>.
           </p>
           <div className="btn-group">
             <button type="button" className="btn btn-primary btn-sm" onClick={() => handleCookie('accepted')}>Accept</button>

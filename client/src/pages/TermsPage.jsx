@@ -10,16 +10,17 @@ export default function TermsPage() {
         canonicalPath="/terms"
       />
       <section className="page-hero">
-        <div className="container max-w-narrow">
+        <div className="container">
           <nav className="breadcrumb" aria-label="Breadcrumb">
             <Link to="/">Home</Link> <span aria-hidden="true">/</span> <span aria-current="page">Terms &amp; Disclaimer</span>
           </nav>
           <h1>Terms &amp; Disclaimer</h1>
-          <p style={{ marginBottom: 0 }}>Effective Date: 2026 · ARIVU | Jayanthi R Prasad, Bengaluru</p>
+          <p className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 0 }}>Effective Date: 2026 · ARIVU | Jayanthi R Prasad, Bengaluru</p>
         </div>
       </section>
       <section className="section bg-white">
-        <div className="container max-w-narrow">
+        <div className="container">
+          <div className="max-w-narrow" style={{ marginLeft: 0 }}>
           <div className="callout-note" style={{ marginTop: 0 }}>
             <strong>Important Clinical Disclaimer:</strong> Website content is informational and not a substitute for diagnosis or treatment. Always consult a qualified healthcare or mental health professional for personalised care.
           </div>
@@ -31,6 +32,7 @@ export default function TermsPage() {
           <p>This website and its contact forms are not monitored 24/7 for emergencies. If you or someone you know is in immediate danger, contact emergency services (112) or a verified helpline such as Tele-MANAS (14416 / 1800-891-4416) or KIRAN (1800-599-0019).</p>
           <h2>4. Intellectual Property</h2>
           <p>All original text, branding, and educational materials on this site belong to ARIVU | Jayanthi R Prasad and may not be reproduced commercially without written permission.</p>
+          </div>
         </div>
       </section>
     </>
