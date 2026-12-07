@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SeoHead from '../components/SeoHead';
 import FaqAccordion from '../components/FaqAccordion';
 import ButterflyHero from '../components/ButterflyHero';
 import { getClassifiedEvents } from '../data/events';
-import { getTeamMembers } from '../data/team';
 import { getBlogPosts } from '../data/blogs';
+import { getTestimonials } from '../data/testimonials';
 
 const HOME_FAQS = [
   {
@@ -23,30 +23,41 @@ const HOME_FAQS = [
 ];
 
 export default function HomePage() {
-  const [form, setForm] = useState({ name: '', phone: '', email: '', service: '', message: '', consent: false });
-  const [errors, setErrors] = useState({});
-  const [submitted, setSubmitted] = useState(false);
   const featuredEvent = getClassifiedEvents().upcoming[0];
-  const teamPreview = getTeamMembers().slice(0, 4);
   const latestBlogs = getBlogPosts().slice(0, 3);
+  const [testimonials] = useState(() => getTestimonials());
+  const [testIndex, setTestIndex] = useState(0);
+  const [testPaused, setTestPaused] = useState(false);
+  const [slidesPerView, setSlidesPerView] = useState(() => {
+    if (typeof window === 'undefined') return 3;
+    if (window.innerWidth >= 1024) return 3;
+    if (window.innerWidth >= 768) return 2;
+    return 1;
+  });
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const nextErrors = {};
-    if (!form.name.trim()) nextErrors.name = 'Please enter your full name.';
-    if (!form.phone.trim()) nextErrors.phone = 'Please enter a valid phone number.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) nextErrors.email = 'Please enter a valid email address.';
-    if (!form.service) nextErrors.service = 'Please select a service.';
-    if (!form.consent) nextErrors.consent = 'Please provide consent to continue.';
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth >= 1024) setSlidesPerView(3);
+      else if (window.innerWidth >= 768) setSlidesPerView(2);
+      else setSlidesPerView(1);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length === 0) {
-      setSubmitted(true);
-      setForm({ name: '', phone: '', email: '', service: '', message: '', consent: false });
-    } else {
-      setSubmitted(false);
-    }
-  };
+  const maxTestIndex = Math.max(0, testimonials.length - slidesPerView);
+
+  useEffect(() => {
+    if (testIndex > maxTestIndex) setTestIndex(0);
+  }, [maxTestIndex, testIndex]);
+
+  useEffect(() => {
+    if (testPaused || maxTestIndex === 0) return undefined;
+    const id = setInterval(() => {
+      setTestIndex((prev) => (prev >= maxTestIndex ? 0 : prev + 1));
+    }, 5000);
+    return () => clearInterval(id);
+  }, [testPaused, maxTestIndex]);
 
   return (
     <>
@@ -59,28 +70,7 @@ export default function HomePage() {
       {/* 1. 3D Three.js Butterfly Welcome Banner */}
       <ButterflyHero />
 
-      {/* 2. Clarity, Wellbeing & Leadership Intro Section */}
-      <section className="section bg-white">
-        <div className="container">
-          <div className="max-w-narrow text-center">
-            <span className="eyebrow eyebrow-gold">Psychotherapy · Coaching · Training</span>
-            <h2>Clarity, wellbeing and leadership, for people and the organisations they build.</h2>
-            <p style={{ fontSize: '1.1rem', color: 'var(--color-charcoal-muted)', marginBottom: 28 }}>
-              Arivu is a team of psychotherapists, coaches and trainers helping you See with awareness, Feel with love and Shine with joy.
-            </p>
-            <div className="butterfly-btn-row" style={{ maxWidth: 480, margin: '0 auto' }}>
-              <Link to="/for-businesses" className="btn btn-primary butterfly-eq-btn">
-                Services for Businesses
-              </Link>
-              <Link to="/for-individuals" className="btn btn-primary butterfly-eq-btn">
-                Services for Individuals
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Practice Hero (Moved to Section 3) */}
+      {/* 3. Practice Hero (Hidden — uncomment below to restore)
       <section className="hero" id="intro-hero">
         <div className="container hero-grid">
           <div>
@@ -113,45 +103,46 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      */}
 
       {/* 4. Three Service Cards */}
       <section className="section bg-white" id="how-we-work-together">
         <div className="container">
           <div className="text-center max-w-narrow" style={{ marginBottom: 40 }}>
-            <span className="eyebrow">How We Work Together</span>
-            <h2>Tailored Support for Individuals, Institutions &amp; Leaders</h2>
-            <p>Grounded, evidence-based psychotherapy, educational wellbeing programmes, and executive coaching.</p>
+            <span className="eyebrow">Our Services</span>
+            <h2>Tailored Support for Businesses, Individuals &amp; Institutions</h2>
+            <p>Grounded, evidence-based psychotherapy, wellbeing programs, and executive coaching.</p>
           </div>
           <div className="grid grid-3">
-            <article className="card card-sage">
-              <div className="card-icon" aria-hidden="true">🌿</div>
-              <h3>For Individuals</h3>
-              <p>Individual and group psychotherapy, family and parenting support, personal growth.</p>
-              <Link to="/for-individuals" className="btn btn-primary btn-sm" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>
-                Explore individual services
-              </Link>
-            </article>
-            <article className="card card-gold">
-              <div className="card-icon" aria-hidden="true">🎓</div>
-              <h3>Educational Institution Workshops</h3>
-              <p>Interactive mental health, resilience, and emotional regulation programmes for students, educators, and parents.</p>
-              <Link to="/educational-institutions" className="btn btn-secondary btn-sm" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>
-                Explore School Programmes
-              </Link>
-            </article>
             <article className="card card-lavender">
               <div className="card-icon" aria-hidden="true">✨</div>
               <h3>For Businesses</h3>
               <p>Leadership coaching, workplace wellbeing, team and frontline training, institutions and CSR.</p>
               <Link to="/for-businesses" className="btn btn-primary btn-sm" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>
-                Explore business services
+                Explore More
+              </Link>
+            </article>
+            <article className="card card-sage">
+              <div className="card-icon" aria-hidden="true">🌿</div>
+              <h3>For Individuals</h3>
+              <p>Individual and group psychotherapy, family and parenting support, personal growth.</p>
+              <Link to="/for-individuals" className="btn btn-primary btn-sm" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>
+                Explore More
+              </Link>
+            </article>
+            <article className="card card-gold">
+              <div className="card-icon" aria-hidden="true">🎓</div>
+              <h3>For Institutions</h3>
+              <p>Interactive mental health, resilience, and emotional regulation programmes for students, educators, and parents.</p>
+              <Link to="/educational-institutions" className="btn btn-secondary btn-sm" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>
+                Explore More
               </Link>
             </article>
           </div>
         </div>
       </section>
 
-      {/* For Organisations (Directly below How We Work Together) */}
+      {/* For Organisations (Hidden — uncomment below to restore)
       <section className="section-sm bg-sage-soft">
         <div className="container">
           <div className="card card-sage" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 24 }}>
@@ -166,12 +157,37 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      */}
+
+      {/* Featured Events & Upcoming Workshops */}
+      {featuredEvent && (
+        <section className="section-sm bg-sage-soft">
+          <div className="container">
+            <div className="card card-gold">
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 24 }}>
+                <div style={{ flex: '1 1 520px' }}>
+                  <span className="eyebrow eyebrow-gold">Featured Events &amp; Upcoming Workshops</span>
+                  <h2 style={{ marginBottom: 8 }}>{featuredEvent.title}</h2>
+                  <p style={{ marginBottom: 8, fontWeight: 500, color: 'var(--color-charcoal)' }}>
+                    {featuredEvent.date} · {featuredEvent.time} · {featuredEvent.mode === 'Offline' ? featuredEvent.venue : 'Online'}
+                  </p>
+                  <p style={{ marginBottom: 0 }}>{featuredEvent.description}</p>
+                </div>
+                <div className="btn-group">
+                  <Link to="/contact" className="btn btn-primary">Register</Link>
+                  <Link to="/workshops-events" className="btn btn-secondary">All Workshops</Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 5. About & Credentials */}
       <section className="section bg-cream">
         <div className="container">
           <div className="max-w-narrow text-center">
-            <span className="eyebrow">About Jayanthi R Prasad</span>
+            <span className="eyebrow"> About Arivu</span>
             <h2>A Safe, Compassionate Space for Lasting Change</h2>
             <div className="sunrise-divider" aria-hidden="true">☀️</div>
             <p className="text-justify" style={{ fontSize: '1.07rem', color: 'var(--color-charcoal)' }}>
@@ -262,31 +278,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Featured Event (Pulled automatically from Workshops & Events) */}
-      {featuredEvent && (
-        <section className="section-sm bg-sage-soft">
-          <div className="container">
-            <div className="card card-gold">
-              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 24 }}>
-                <div style={{ flex: '1 1 520px' }}>
-                  <span className="eyebrow eyebrow-gold">Featured Event · Next Upcoming Workshop</span>
-                  <h2 style={{ marginBottom: 8 }}>{featuredEvent.title}</h2>
-                  <p style={{ marginBottom: 8, fontWeight: 500, color: 'var(--color-charcoal)' }}>
-                    {featuredEvent.date} · {featuredEvent.time} · {featuredEvent.mode === 'Offline' ? featuredEvent.venue : 'Online'}
-                  </p>
-                  <p style={{ marginBottom: 0 }}>{featuredEvent.description}</p>
-                </div>
-                <div className="btn-group">
-                  <Link to="/contact" className="btn btn-primary">Register</Link>
-                  <Link to="/workshops-events" className="btn btn-secondary">All Workshops</Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Testimonials Preview */}
+      {/* Testimonials Carousel (Auto-scrolls left every 5s) */}
       <section className="section bg-cream">
         <div className="container">
           <div className="text-center max-w-narrow" style={{ marginBottom: 36 }}>
@@ -294,21 +286,30 @@ export default function HomePage() {
             <h2>Words of Reflection</h2>
             <p>Shared with consent; names withheld for confidentiality.</p>
           </div>
-          <div className="grid grid-3">
-            <article className="testimonial-card">
-              <p className="testimonial-quote">“Working with Jayanthi helped me understand patterns I had carried for years. I always felt heard without judgment.”</p>
-              <div><div className="testimonial-author">A. R.</div><div className="testimonial-role">Individual Therapy Client, Bengaluru</div></div>
-            </article>
-            <article className="testimonial-card">
-              <p className="testimonial-quote">“Her workshop for our faculty and students created an immediate, positive shift in how we talk about exam stress.”</p>
-              <div><div className="testimonial-author">Principal M. K.</div><div className="testimonial-role">Educational Institution Partner</div></div>
-            </article>
-            <article className="testimonial-card">
-              <p className="testimonial-quote">“Practical, deeply empathetic, and structured. Our leadership team walked away with tools we still use weekly.”</p>
-              <div><div className="testimonial-author">S. V.</div><div className="testimonial-role">HR Lead, Bengaluru</div></div>
-            </article>
+          <div
+            className="testimonial-carousel-viewport"
+            onMouseEnter={() => setTestPaused(true)}
+            onMouseLeave={() => setTestPaused(false)}
+          >
+            <div
+              className="testimonial-carousel-track"
+              style={{
+                transform: `translateX(calc(-${testIndex} * ((100% + 24px) / ${slidesPerView})))`,
+              }}
+            >
+              {testimonials.map((t) => (
+                <article key={t.id} className="testimonial-card testimonial-carousel-slide">
+                  <p className="testimonial-quote">{t.quote}</p>
+                  <div>
+                    <div className="testimonial-author">{t.author}</div>
+                    <div className="testimonial-role">{t.role}</div>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
-            <div className="btn-group" style={{ justifyContent: 'center', marginTop: 28 }}>
+
+          <div className="btn-group" style={{ justifyContent: 'center', marginTop: 28 }}>
             <Link to="/testimonials" className="btn btn-secondary">Read More Testimonials</Link>
             <a
               href="https://www.google.com/maps/search/?api=1&query=Arivu%2C+720%2C+8th+Main+Rd%2C+next+to+DTDC%2C+Dollar+Layout%2C+3rd+Phase%2C+J.+P.+Nagar%2C+Bengaluru%2C+Karnataka+560078"
@@ -322,7 +323,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Meet the Team */}
+      {/* Meet the Team (Hidden — uncomment below to restore)
       <section className="section bg-white">
         <div className="container">
           <div className="text-center max-w-narrow" style={{ marginBottom: 36 }}>
@@ -358,6 +359,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      */}
 
       {/* 7c. Latest Blog */}
       <section className="section bg-cream-alt">
@@ -384,13 +386,10 @@ export default function HomePage() {
                   style={{ width: '100%', height: 185, objectFit: 'cover' }}
                 />
                 <div style={{ padding: 24, display: 'flex', flexDirection: 'column', flex: 1 }}>
-                  <span className="tag" style={{ alignSelf: 'flex-start' }}>
-                    {post.category}{post.readTime ? ` · ${post.readTime}` : ''}
-                  </span>
                   <h3>{post.heading}</h3>
                   <p style={{ marginBottom: 18 }}>{post.description}</p>
                   <span className="btn btn-primary btn-sm" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>
-                    Read on Substack →
+                    Read More
                   </span>
                 </div>
               </a>
@@ -399,7 +398,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 7d. FAQ */}
+      {/* 7d. FAQ (Hidden — uncomment below to restore)
       <section className="section bg-white">
         <div className="container max-w-narrow">
           <div className="text-center" style={{ marginBottom: 32 }}>
@@ -409,6 +408,7 @@ export default function HomePage() {
           <FaqAccordion items={HOME_FAQS} idPrefix="home-faq" />
         </div>
       </section>
+      */}
 
       {/* 7e. CTA Strip */}
       <section className="section-sm bg-cream">
@@ -419,88 +419,7 @@ export default function HomePage() {
               <p>Take the first step toward clarity, emotional balance, and lasting wellbeing.</p>
             </div>
             <div className="btn-group">
-              <Link to="/contact" className="btn btn-gold">Book a Session</Link>
-              <Link to="/for-individuals" className="btn btn-light">For Individuals</Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7f. Contact Form + Map */}
-      <section className="section bg-cream" id="home-contact">
-        <div className="container">
-          <div className="grid grid-2" style={{ alignItems: 'start', gap: 32 }}>
-            <div className="form-card">
-              <span className="eyebrow">Get in Touch</span>
-              <h2>Book a Session or Send an Enquiry</h2>
-              <p>Fill out the form below and we will respond within 1–2 business days.</p>
-              <form onSubmit={handleSubmit} noValidate>
-                <div className="form-grid">
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="home-name">Full Name *</label>
-                    <input className="form-control" type="text" id="home-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} aria-invalid={Boolean(errors.name)} />
-                    {errors.name && <span className="form-error visible">{errors.name}</span>}
-                  </div>
-                  <div className="form-grid form-grid-2">
-                    <div className="form-group">
-                      <label className="form-label" htmlFor="home-phone">Phone / WhatsApp *</label>
-                      <input className="form-control" type="tel" id="home-phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} aria-invalid={Boolean(errors.phone)} />
-                      {errors.phone && <span className="form-error visible">{errors.phone}</span>}
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label" htmlFor="home-email">Email Address *</label>
-                      <input className="form-control" type="email" id="home-email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} aria-invalid={Boolean(errors.email)} />
-                      {errors.email && <span className="form-error visible">{errors.email}</span>}
-                    </div>
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="home-service">Service Interested In *</label>
-                    <select className="form-control" id="home-service" value={form.service} onChange={(e) => setForm({ ...form, service: e.target.value })} aria-invalid={Boolean(errors.service)}>
-                      <option value="">Select a service</option>
-                      <option value="Group / Individual Therapy">Group / Individual Therapy</option>
-                      <option value="Educational Institution Programs">Educational Institution Programs</option>
-                      <option value="Corporate / Leadership Programmes">Corporate / Leadership Programmes</option>
-                      <option value="Other">Other</option>
-                    </select>
-                    {errors.service && <span className="form-error visible">{errors.service}</span>}
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="home-message">Message</label>
-                    <textarea className="form-control" id="home-message" rows="3" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Briefly share what brings you here or preferred timings..." />
-                  </div>
-                  <label className="form-checkbox">
-                    <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} />
-                    <span>I consent to ARIVU contacting me regarding my enquiry in accordance with the <Link to="/privacy-policy">Privacy Policy</Link>. *</span>
-                  </label>
-                  {errors.consent && <span className="form-error visible">{errors.consent}</span>}
-                  <button type="submit" className="btn btn-primary">Send Enquiry</button>
-                </div>
-                {submitted && (
-                  <div className="form-success visible" role="status">
-                    Thank you for reaching out. Your enquiry has been received—Jayanthi's team will connect with you shortly.
-                  </div>
-                )}
-              </form>
-            </div>
-
-            <div>
-              <div className="card" style={{ marginBottom: 20 }}>
-                <h3>Visit or Connect</h3>
-                <p><strong>Address:</strong> Arivu, 720, 8th Main Rd, next to DTDC, Dollar Layout, 3rd Phase, J. P. Nagar, Bengaluru, Karnataka 560078</p>
-                <p><strong>Phone / WhatsApp:</strong> <a href="tel:+919902591332">+91 99025 91332</a></p>
-                <p style={{ marginBottom: 0 }}><strong>Email:</strong> <a href="mailto:arivujrp@gmail.com">arivujrp@gmail.com</a></p>
-              </div>
-              <div style={{ borderRadius: 'var(--radius-md)', overflow: 'hidden', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-sm)' }}>
-                <iframe
-                  title="ARIVU Location Map in JP Nagar, Bengaluru"
-                  src="https://maps.google.com/maps?q=12.9115513,77.5934898&z=15&output=embed"
-                  width="100%"
-                  height="320"
-                  style={{ border: 0 }}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              </div>
+              <Link to="/contact" className="btn btn-gold">Contact Us</Link>
             </div>
           </div>
         </div>

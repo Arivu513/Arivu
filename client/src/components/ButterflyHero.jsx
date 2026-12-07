@@ -347,22 +347,21 @@ export default function ButterflyHero() {
       <canvas ref={canvasRef} className="butterfly-canvas" aria-hidden="true" />
       <div className="container butterfly-hero-inner">
         <div className="butterfly-glass-card">
-          <span className="eyebrow eyebrow-gold">Welcome to ARIVU</span>
           <h1 className="butterfly-title">See. Feel. Shine.</h1>
           <div className="butterfly-accent-line" aria-hidden="true" />
           <p className="butterfly-lead">
-            Like a butterfly emerging into morning light—step into a calm, confidential space for healing, self-awareness, and lasting transformation.
+            Like a butterfly emerging into morning light—step into a calm, confidential space for awareness and lasting transformation.
           </p>
           <div className="btn-group">
-            <a href="#intro-hero" className="btn btn-primary">Meet Jayanthi R Prasad</a>
-            <Link to="/contact" className="btn btn-secondary">Book a Session</Link>
+            <Link to="/for-businesses" className="btn btn-primary">For Businesses</Link>
+            <Link to="/for-individuals" className="btn btn-secondary">For Individuals</Link>
           </div>
           <div className="butterfly-pillars" aria-label="Core philosophy">
-            <span>Awareness</span>
+            <span>Clarity</span>
             <span aria-hidden="true">·</span>
-            <span>Compassion</span>
+            <span>Well-being</span>
             <span aria-hidden="true">·</span>
-            <span>Transformation</span>
+            <span>Leadership</span>
           </div>
         </div>
       </div>

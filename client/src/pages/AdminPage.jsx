@@ -35,6 +35,12 @@ import {
   resetResources,
   saveResources,
 } from '../data/resources';
+import {
+  TESTIMONIAL_CATEGORIES,
+  getTestimonials,
+  resetTestimonials,
+  saveTestimonials,
+} from '../data/testimonials';
 
 const ADMIN_PASSCODE = 'arivu2026';
 
@@ -132,6 +138,15 @@ const EMPTY_RESOURCE = {
   downloadContent: '',
 };
 
+const EMPTY_TESTIMONIAL = {
+  id: '',
+  category: 'therapy',
+  tag: 'Therapy',
+  quote: '',
+  author: '',
+  role: '',
+};
+
 export default function AdminPage() {
   const [authed, setAuthed] = useState(() => sessionStorage.getItem('arivu_admin_auth') === '1');
   const [passInput, setPassInput] = useState('');
@@ -201,6 +216,13 @@ export default function AdminPage() {
   const [editingResId, setEditingResId] = useState(null);
   const [resError, setResError] = useState('');
   const [resStatus, setResStatus] = useState('');
+
+  // Testimonials state
+  const [testimonials, setTestimonials] = useState(() => getTestimonials());
+  const [testForm, setTestForm] = useState(EMPTY_TESTIMONIAL);
+  const [editingTestId, setEditingTestId] = useState(null);
+  const [testError, setTestError] = useState('');
+  const [testStatus, setTestStatus] = useState('');
 
   const handleLogin = (e) => {
     e.preventDefault();
@@ -637,6 +659,57 @@ export default function AdminPage() {
     setResStatus('Resource removed.');
   };
 
+  /* --- Testimonials Handlers --- */
+  const handleSaveTestimonial = (e) => {
+    e.preventDefault();
+    if (!testForm.quote.trim() || !testForm.author.trim() || !testForm.role.trim()) {
+      setTestError('Please fill in Quote, Author, and Role.');
+      return;
+    }
+    setTestError('');
+    const catObj = TESTIMONIAL_CATEGORIES.find((c) => c.value === testForm.category);
+    const payload = {
+      ...testForm,
+      tag: catObj ? catObj.label : 'Therapy',
+      quote: testForm.quote.trim(),
+      author: testForm.author.trim(),
+      role: testForm.role.trim(),
+    };
+    const updated = editingTestId
+      ? testimonials.map((t) => (t.id === editingTestId ? { ...payload, id: editingTestId } : t))
+      : [{ ...payload, id: `test-${Date.now()}` }, ...testimonials];
+    setTestimonials(updated);
+    saveTestimonials(updated);
+    setTestStatus(editingTestId ? 'Testimonial updated.' : 'New testimonial added.');
+    setTestForm(EMPTY_TESTIMONIAL);
+    setEditingTestId(null);
+  };
+
+  const handleEditTestimonial = (item) => {
+    setEditingTestId(item.id);
+    setTestForm({ ...EMPTY_TESTIMONIAL, ...item });
+    setTestError('');
+    setTestStatus('');
+  };
+
+  const handleDeleteTestimonial = (id) => {
+    const updated = testimonials.filter((t) => t.id !== id);
+    setTestimonials(updated);
+    saveTestimonials(updated);
+    if (editingTestId === id) {
+      setEditingTestId(null);
+      setTestForm(EMPTY_TESTIMONIAL);
+    }
+    setTestStatus('Testimonial removed.');
+  };
+
+  const handleResetTestimonials = () => {
+    setTestimonials(resetTestimonials());
+    setTestForm(EMPTY_TESTIMONIAL);
+    setEditingTestId(null);
+    setTestStatus('Restored default testimonials.');
+  };
+
   const todayIso = new Date().toISOString().slice(0, 10);
 
   return (
@@ -738,6 +811,15 @@ export default function AdminPage() {
                   onClick={() => setActivePageTab('resources')}
                 >
                   Page: Resources ({resources.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activePageTab === 'testimonials'}
+                  className={`filter-pill${activePageTab === 'testimonials' ? ' active' : ''}`}
+                  onClick={() => setActivePageTab('testimonials')}
+                >
+                  Page: Testimonials ({testimonials.length})
                 </button>
               </div>
 
@@ -1519,6 +1601,131 @@ export default function AdminPage() {
                             <div className="btn-group">
                               <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleEditResource(r)}>Edit</button>
                               <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleDeleteResource(r.id)}>Delete</button>
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activePageTab === 'testimonials' && (
+                /* ==================== PAGE 6: TESTIMONIALS ==================== */
+                <div>
+                  <div style={{ marginBottom: 24, paddingBottom: 12, borderBottom: '1px solid var(--color-border)' }}>
+                    <span className="eyebrow">Testimonials Page &amp; Home Carousel</span>
+                    <h2 style={{ marginBottom: 4 }}>Client &amp; Partner Testimonials</h2>
+                    <p style={{ marginBottom: 0 }}>
+                      Testimonials added here appear in the 5-second auto-scrolling carousel on the Home page and on{' '}
+                      <Link to="/testimonials">/testimonials</Link>.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-2" style={{ alignItems: 'start', gap: 36 }}>
+                    <div className="form-card">
+                      <h3>{editingTestId ? 'Edit Testimonial' : 'Add Testimonial'}</h3>
+                      <form onSubmit={handleSaveTestimonial} className="form-grid" style={{ marginTop: 16 }}>
+                        <div className="form-group">
+                          <label className="form-label" htmlFor="test-cat">Category *</label>
+                          <select
+                            className="form-control"
+                            id="test-cat"
+                            value={testForm.category}
+                            onChange={(e) => setTestForm({ ...testForm, category: e.target.value })}
+                          >
+                            {TESTIMONIAL_CATEGORIES.map((c) => (
+                              <option key={c.value} value={c.value}>{c.label}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="form-group">
+                          <label className="form-label" htmlFor="test-quote">Testimonial Quote *</label>
+                          <textarea
+                            className="form-control"
+                            id="test-quote"
+                            rows="4"
+                            value={testForm.quote}
+                            onChange={(e) => setTestForm({ ...testForm, quote: e.target.value })}
+                            placeholder="“Working with Jayanthi helped me...”"
+                          />
+                        </div>
+                        <div className="form-grid form-grid-2">
+                          <div className="form-group">
+                            <label className="form-label" htmlFor="test-author">Author / Initials *</label>
+                            <input
+                              className="form-control"
+                              id="test-author"
+                              type="text"
+                              value={testForm.author}
+                              onChange={(e) => setTestForm({ ...testForm, author: e.target.value })}
+                              placeholder="e.g., A. R. or Principal M. K."
+                            />
+                          </div>
+                          <div className="form-group">
+                            <label className="form-label" htmlFor="test-role">Role / Organisation *</label>
+                            <input
+                              className="form-control"
+                              id="test-role"
+                              type="text"
+                              value={testForm.role}
+                              onChange={(e) => setTestForm({ ...testForm, role: e.target.value })}
+                              placeholder="e.g., Individual Therapy Client, Bengaluru"
+                            />
+                          </div>
+                        </div>
+
+                        {testError && <span className="form-error visible">{testError}</span>}
+                        {testStatus && <div className="form-success visible">{testStatus}</div>}
+
+                        <div className="btn-group">
+                          <button type="submit" className="btn btn-primary">
+                            {editingTestId ? 'Save Changes' : 'Add Testimonial'}
+                          </button>
+                          {editingTestId && (
+                            <button
+                              type="button"
+                              className="btn btn-secondary"
+                              onClick={() => {
+                                setEditingTestId(null);
+                                setTestForm(EMPTY_TESTIMONIAL);
+                                setTestError('');
+                              }}
+                            >
+                              Cancel Edit
+                            </button>
+                          )}
+                        </div>
+                      </form>
+                    </div>
+
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                        <h3 style={{ marginBottom: 0 }}>Published Testimonials ({testimonials.length})</h3>
+                        <button type="button" className="btn btn-secondary btn-sm" onClick={handleResetTestimonials}>
+                          Reset Defaults
+                        </button>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                        {testimonials.map((t) => (
+                          <article key={t.id} className="card" style={{ padding: 18 }}>
+                            <span className="tag" style={{ alignSelf: 'flex-start', marginBottom: 8 }}>{t.tag}</span>
+                            <p className="testimonial-quote" style={{ fontSize: '0.95rem', marginBottom: 10 }}>{t.quote}</p>
+                            <p style={{ fontSize: '0.86rem', marginBottom: 12 }}>
+                              <strong>{t.author}</strong> · {t.role}
+                            </p>
+                            <div className="btn-group">
+                              <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleEditTestimonial(t)}>
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-sm"
+                                style={{ background: '#FDE8E8', color: '#9B1C1C' }}
+                                onClick={() => handleDeleteTestimonial(t.id)}
+                              >
+                                Delete
+                              </button>
                             </div>
                           </article>
                         ))}

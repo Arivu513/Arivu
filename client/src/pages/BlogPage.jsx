@@ -101,13 +101,10 @@ export default function BlogPage() {
                   style={{ width: '100%', height: 200, objectFit: 'cover' }}
                 />
                 <div style={{ padding: 24, display: 'flex', flexDirection: 'column', flex: 1 }}>
-                  <span className="tag" style={{ alignSelf: 'flex-start' }}>
-                    {post.category}{post.readTime ? ` · ${post.readTime}` : ''}
-                  </span>
                   <h3>{post.heading}</h3>
                   <p style={{ marginBottom: 20 }}>{post.description}</p>
                   <span className="btn btn-primary btn-sm" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>
-                    Read on Substack →
+                    Read More
                   </span>
                 </div>
               </a>

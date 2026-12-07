@@ -233,6 +233,7 @@ export function getClassifiedEvents() {
 
   return {
     upcoming,
+    autoMovedPast,
     past: [...autoMovedPast, ...manualPast],
   };
 }

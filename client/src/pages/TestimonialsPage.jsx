@@ -1,19 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SeoHead from '../components/SeoHead';
-
-const TESTIMONIALS = [
-  { id: 1, category: 'therapy', tag: 'Therapy', quote: '“Working with Jayanthi helped me understand patterns I had carried for years. I always felt heard without judgment.”', author: 'A. R.', role: 'Individual Therapy Client, Bengaluru' },
-  { id: 2, category: 'therapy', tag: 'Therapy', quote: '“The group therapy circle gave me a safe space to practise setting boundaries and realise I was not alone.”', author: 'N. S.', role: 'Group Therapy Participant' },
-  { id: 3, category: 'schools', tag: 'Schools', quote: '“Her workshop for our faculty and students created an immediate, positive shift in how we talk about exam stress.”', author: 'Principal M. K.', role: 'Educational Institution Partner' },
-  { id: 4, category: 'schools', tag: 'Schools', quote: '“Parents left the session feeling reassured and equipped with practical ways to listen to their teenagers.”', author: 'R. P.', role: 'School Counsellor, Bengaluru' },
-  { id: 5, category: 'corporate', tag: 'Corporate', quote: '“Practical, deeply empathetic, and structured. Our leadership team walked away with tools we still use weekly.”', author: 'S. V.', role: 'HR Lead, Bengaluru' },
-  { id: 6, category: 'corporate', tag: 'Corporate', quote: '“1:1 leadership coaching with Jayanthi gave me clarity during a high-pressure organisational transition.”', author: 'K. D.', role: 'Engineering Manager' },
-];
+import { getTestimonials } from '../data/testimonials';
 
 export default function TestimonialsPage() {
+  const [testimonials] = useState(() => getTestimonials());
   const [filter, setFilter] = useState('all');
-  const visible = filter === 'all' ? TESTIMONIALS : TESTIMONIALS.filter((t) => t.category === filter);
+  const visible = filter === 'all' ? testimonials : testimonials.filter((t) => t.category === filter);
 
   return (
     <>

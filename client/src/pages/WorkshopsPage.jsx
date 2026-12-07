@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SeoHead from '../components/SeoHead';
 import Lightbox from '../components/Lightbox';
-import { scrollToElementWithOffset } from '../components/Layout';
 import { getClassifiedEvents } from '../data/events';
 import { submitToServer } from '../data/apiSync';
 
@@ -13,52 +12,15 @@ const PAST_EVENTS = [
   { id: 4, category: 'community', src: '/assets/images/workshop-session.svg', alt: 'Mindful parenting interactive seminar', caption: 'Parenting & Connection Seminar · Weekend Workshop' },
 ];
 
-const UPCOMING_FILTERS = ['All', 'Businesses', 'Individuals', 'Institutions', 'CSR'];
-
 export default function WorkshopsPage() {
-  const [{ upcoming: upcomingEvents, past: pastCaseStudies }] = useState(() => getClassifiedEvents());
-  const [upcomingFilter, setUpcomingFilter] = useState('All');
+  const [{ upcoming: upcomingEvents, autoMovedPast }] = useState(() => getClassifiedEvents());
   const [filter, setFilter] = useState('all');
   const [lightboxItem, setLightboxItem] = useState(null);
-
-  const [selectedEvent, setSelectedEvent] = useState(() => getClassifiedEvents().upcoming[0]?.title || '');
-  const [regForm, setRegForm] = useState({ name: '', contact: '', organisation: '', participants: '1', consent: false });
-  const [regErrors, setRegErrors] = useState({});
-  const [regSubmitted, setRegSubmitted] = useState(false);
-
   const [newsEmail, setNewsEmail] = useState('');
   const [newsError, setNewsError] = useState('');
   const [newsDone, setNewsDone] = useState(false);
 
-  const visibleUpcoming =
-    upcomingFilter === 'All'
-      ? upcomingEvents
-      : upcomingEvents.filter((e) => e.audience === upcomingFilter);
-
   const visibleEvents = filter === 'all' ? PAST_EVENTS : PAST_EVENTS.filter((e) => e.category === filter);
-
-  const handleRegisterClick = (eventTitle) => {
-    setSelectedEvent(eventTitle);
-    scrollToElementWithOffset(document.getElementById('event-registration'));
-  };
-
-  const handleRegSubmit = (e) => {
-    e.preventDefault();
-    const nextErrors = {};
-    if (!regForm.name.trim()) nextErrors.name = 'Please enter your name.';
-    if (!regForm.contact.trim()) nextErrors.contact = 'Please enter your phone or email.';
-    if (!regForm.participants || Number(regForm.participants) < 1) nextErrors.participants = 'Please enter at least 1 participant.';
-    if (!regForm.consent) nextErrors.consent = 'Please provide consent to register.';
-
-    setRegErrors(nextErrors);
-    if (Object.keys(nextErrors).length === 0) {
-      submitToServer('workshop-registration', { event: selectedEvent, ...regForm });
-      setRegSubmitted(true);
-      setRegForm({ name: '', contact: '', organisation: '', participants: '1', consent: false });
-    } else {
-      setRegSubmitted(false);
-    }
-  };
 
   const handleNewsSubmit = (e) => {
     e.preventDefault();
@@ -96,27 +58,9 @@ export default function WorkshopsPage() {
       {/* 1. Upcoming Events (2 columns per row, managed via /admin) */}
       <section className="section bg-white">
         <div className="container">
-          <span className="eyebrow eyebrow-gold">Upcoming Events</span>
-          <h2>Upcoming Workshops &amp; Circles</h2>
-
-          <div className="filter-bar" style={{ marginTop: 18 }}>
-            <div className="filter-pills" role="group" aria-label="Filter upcoming events by audience">
-              {UPCOMING_FILTERS.map((chip) => (
-                <button
-                  key={chip}
-                  type="button"
-                  className={`filter-pill${upcomingFilter === chip ? ' active' : ''}`}
-                  onClick={() => setUpcomingFilter(chip)}
-                >
-                  {chip}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {visibleUpcoming.length > 0 ? (
+          {upcomingEvents.length > 0 ? (
             <div className="grid grid-2">
-              {visibleUpcoming.map((ev) => (
+              {upcomingEvents.map((ev) => (
                 <article key={ev.id} className={`card ${ev.cardClass || ''}`} style={{ padding: 0, overflow: 'hidden' }}>
                   <img
                     src={ev.image || '/assets/images/workshop-session.svg'}
@@ -163,14 +107,13 @@ export default function WorkshopsPage() {
                       {ev.description}
                     </p>
 
-                    <button
-                      type="button"
+                    <Link
+                      to="/contact"
                       className="btn btn-primary btn-sm"
                       style={{ marginTop: 'auto', alignSelf: 'flex-start' }}
-                      onClick={() => handleRegisterClick(ev.title)}
                     >
                       Register
-                    </button>
+                    </Link>
                   </div>
                 </article>
               ))}
@@ -206,38 +149,39 @@ export default function WorkshopsPage() {
         </div>
       </section>
 
-      {/* 3. Past Events (Archive as Mini Case Studies) */}
-      <section className="section bg-white">
-        <div className="container">
-          <div className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 32 }}>
-            <span className="eyebrow">Event Archive</span>
-            <h2>Past Events &amp; Mini Case Studies</h2>
-            <p>Selected workshops, camps, and institutional trainings delivered across Bengaluru and South India.</p>
-          </div>
+      {/* 3. Auto-Moved Past Events (Shown automatically once an event's date passes) */}
+      {autoMovedPast.length > 0 && (
+        <section className="section bg-white">
+          <div className="container">
+            <div className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 32 }}>
+              <span className="eyebrow">Completed</span>
+              <h2>Past Events</h2>
+            </div>
 
-          <div className="grid grid-2">
-            {pastCaseStudies.map((cs) => (
-              <article key={cs.id} className="card">
-                <span className="tag">{cs.date} · {cs.audience}</span>
-                <h3>{cs.name}</h3>
-                <p>{cs.outcome}</p>
-                <div className="grid grid-2" style={{ gap: 12, marginTop: 'auto' }}>
-                  {cs.photos.map((photo, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      className="gallery-item"
-                      onClick={() => setLightboxItem(photo)}
-                    >
-                      <img src={photo.src} alt={photo.alt} loading="lazy" style={{ height: 120 }} width="320" height="120" />
-                    </button>
-                  ))}
-                </div>
-              </article>
-            ))}
+            <div className="grid grid-2">
+              {autoMovedPast.map((cs) => (
+                <article key={cs.id} className="card">
+                  <span className="tag">{cs.date} · {cs.audience}</span>
+                  <h3>{cs.name}</h3>
+                  <p>{cs.outcome}</p>
+                  <div className="grid grid-2" style={{ gap: 12, marginTop: 'auto' }}>
+                    {cs.photos.map((photo, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        className="gallery-item"
+                        onClick={() => setLightboxItem(photo)}
+                      >
+                        <img src={photo.src} alt={photo.alt} loading="lazy" style={{ height: 120 }} width="320" height="120" />
+                      </button>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 4. Highlights Section (Kept Untouched) */}
       <section className="section bg-cream">
@@ -272,67 +216,6 @@ export default function WorkshopsPage() {
                 <div className="gallery-caption">{ev.caption}</div>
               </button>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Registration Details */}
-      <section className="section bg-cream-alt" id="event-registration">
-        <div className="container max-w-narrow">
-          <div className="form-card">
-            <span className="eyebrow eyebrow-gold">Register</span>
-            <h2>Event Registration</h2>
-            <p>Reserve your spot for an upcoming workshop or circle.</p>
-            <form onSubmit={handleRegSubmit} noValidate>
-              <div className="form-grid">
-                <div className="form-group">
-                  <label className="form-label" htmlFor="reg-event">Select Event</label>
-                  <select className="form-control" id="reg-event" value={selectedEvent} onChange={(e) => setSelectedEvent(e.target.value)} disabled={upcomingEvents.length === 0}>
-                    {upcomingEvents.length > 0 ? (
-                      upcomingEvents.map((ev) => (
-                        <option key={ev.id} value={ev.title}>{ev.title} ({ev.date})</option>
-                      ))
-                    ) : (
-                      <option value="">No upcoming events open for registration</option>
-                    )}
-                  </select>
-                </div>
-                <div className="form-grid form-grid-2">
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="reg-name">Name *</label>
-                    <input className="form-control" type="text" id="reg-name" value={regForm.name} onChange={(e) => setRegForm({ ...regForm, name: e.target.value })} aria-invalid={Boolean(regErrors.name)} />
-                    {regErrors.name && <span className="form-error visible">{regErrors.name}</span>}
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="reg-contact">Contact (Phone or Email) *</label>
-                    <input className="form-control" type="text" id="reg-contact" value={regForm.contact} onChange={(e) => setRegForm({ ...regForm, contact: e.target.value })} aria-invalid={Boolean(regErrors.contact)} />
-                    {regErrors.contact && <span className="form-error visible">{regErrors.contact}</span>}
-                  </div>
-                </div>
-                <div className="form-grid form-grid-2">
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="reg-org">Organisation or School (Optional)</label>
-                    <input className="form-control" type="text" id="reg-org" value={regForm.organisation} onChange={(e) => setRegForm({ ...regForm, organisation: e.target.value })} />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="reg-count">Number of Participants *</label>
-                    <input className="form-control" type="number" min="1" id="reg-count" value={regForm.participants} onChange={(e) => setRegForm({ ...regForm, participants: e.target.value })} aria-invalid={Boolean(regErrors.participants)} />
-                    {regErrors.participants && <span className="form-error visible">{regErrors.participants}</span>}
-                  </div>
-                </div>
-                <label className="form-checkbox">
-                  <input type="checkbox" checked={regForm.consent} onChange={(e) => setRegForm({ ...regForm, consent: e.target.checked })} />
-                  <span>I consent to ARIVU contacting me regarding this event registration in accordance with the <Link to="/privacy-policy">Privacy Policy</Link>. *</span>
-                </label>
-                {regErrors.consent && <span className="form-error visible">{regErrors.consent}</span>}
-                <button type="submit" className="btn btn-primary">Confirm Registration</button>
-              </div>
-              {regSubmitted && (
-                <div className="form-success visible" role="status">
-                  Registration received! We will share venue/joining details with you shortly.
-                </div>
-              )}
-            </form>
           </div>
         </div>
       </section>

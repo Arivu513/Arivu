@@ -17,6 +17,7 @@ import {
 } from '../client/src/data/newsGallery.js';
 import { DEFAULT_BLOG_POSTS } from '../client/src/data/blogs.js';
 import { DEFAULT_RESOURCES } from '../client/src/data/resources.js';
+import { DEFAULT_TESTIMONIALS } from '../client/src/data/testimonials.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -211,6 +212,23 @@ const ResourceItem = mongoose.model(
   'resources'
 );
 
+const Testimonial = mongoose.model(
+  'Testimonial',
+  new mongoose.Schema(
+    {
+      id: { type: String, required: true },
+      category: String,
+      tag: String,
+      quote: String,
+      author: String,
+      role: String,
+      _order: Number,
+    },
+    opts
+  ),
+  'testimonials'
+);
+
 const Submission = mongoose.model(
   'Submission',
   new mongoose.Schema(
@@ -234,6 +252,7 @@ const KEY_MAP = {
   arivu_gallery_photos_v1: { model: GalleryItem, defaults: DEFAULT_GALLERY_ITEMS, isSingle: false },
   arivu_blog_posts_v2: { model: BlogPost, defaults: DEFAULT_BLOG_POSTS, isSingle: false },
   arivu_resources_v1: { model: ResourceItem, defaults: DEFAULT_RESOURCES, isSingle: false },
+  arivu_testimonials_v1: { model: Testimonial, defaults: DEFAULT_TESTIMONIALS, isSingle: false },
 };
 
 function stripMeta(doc) {

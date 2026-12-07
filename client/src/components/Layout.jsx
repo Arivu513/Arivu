@@ -23,6 +23,7 @@ export default function Layout({ children }) {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
+  const [mobileMediaOpen, setMobileMediaOpen] = useState(false);
   const [cookieVisible, setCookieVisible] = useState(() => !localStorage.getItem('arivu_cookie_consent'));
 
   // Close mobile menu and handle hash scrolling on route changes
@@ -46,6 +47,7 @@ export default function Layout({ children }) {
   const isServicesActive = ['/for-individuals', '/educational-institutions', '/for-businesses', '/leadership-programmes'].some(
     (p) => location.pathname === p || location.pathname.startsWith(`${p}/`)
   );
+  const isMediaActive = isActive('/news-gallery') || isActive('/in-the-media');
 
   const handleCookie = (value) => {
     localStorage.setItem('arivu_cookie_consent', value);
@@ -78,14 +80,27 @@ export default function Layout({ children }) {
                   Services <span aria-hidden="true">▾</span>
                 </button>
                 <ul className="dropdown-menu">
-                  <li><Link to="/for-individuals">For Individuals</Link></li>
-                  <li><Link to="/educational-institutions">Educational Institution Programs</Link></li>
                   <li><Link to="/for-businesses">For Businesses</Link></li>
+                  <li><Link to="/for-individuals">For Individuals</Link></li>
+                  <li><Link to="/educational-institutions">For Institutions</Link></li>
                 </ul>
               </li>
               <li><Link to="/workshops-events" className={`nav-link${isActive('/workshops-events') ? ' active' : ''}`}>Workshops &amp; Events</Link></li>
               <li><Link to="/resources" className={`nav-link${isActive('/resources') || isActive('/resource-corner') ? ' active' : ''}`}>Resources</Link></li>
-              <li><Link to="/news-gallery" className={`nav-link${isActive('/news-gallery') || isActive('/in-the-media') ? ' active' : ''}`}>In News &amp; Gallery</Link></li>
+              <li className="nav-item-dropdown">
+                <button
+                  type="button"
+                  className={`nav-link${isMediaActive ? ' active' : ''}`}
+                  style={{ background: 'none', border: 'none', cursor: 'default', fontFamily: 'inherit' }}
+                  aria-haspopup="true"
+                >
+                  Media <span aria-hidden="true">▾</span>
+                </button>
+                <ul className="dropdown-menu">
+                  <li><Link to="/news-gallery#in-the-news">News</Link></li>
+                  <li><Link to="/news-gallery#gallery">Gallery</Link></li>
+                </ul>
+              </li>
               <li><Link to="/testimonials" className={`nav-link${isActive('/testimonials') ? ' active' : ''}`}>Testimonials</Link></li>
               <li><Link to="/about" className={`nav-link${isActive('/about') ? ' active' : ''}`}>About Us</Link></li>
               <li><Link to="/blog" className={`nav-link${isActive('/blog') ? ' active' : ''}`}>Blog</Link></li>
@@ -128,14 +143,30 @@ export default function Layout({ children }) {
                 <span aria-hidden="true">▾</span>
               </button>
               <ul id="mobile-services-sub" className={`nav-mobile-sub${mobileServicesOpen ? ' open' : ''}`}>
-                <li><Link to="/for-individuals">For Individuals</Link></li>
-                <li><Link to="/educational-institutions">Educational Institution Programs</Link></li>
                 <li><Link to="/for-businesses">For Businesses</Link></li>
+                <li><Link to="/for-individuals">For Individuals</Link></li>
+                <li><Link to="/educational-institutions">For Institutions</Link></li>
               </ul>
             </li>
             <li><Link to="/workshops-events" className={`nav-mobile-link${isActive('/workshops-events') ? ' active' : ''}`}>Workshops &amp; Events</Link></li>
             <li><Link to="/resources" className={`nav-mobile-link${isActive('/resources') || isActive('/resource-corner') ? ' active' : ''}`}>Resources</Link></li>
-            <li><Link to="/news-gallery" className={`nav-mobile-link${isActive('/news-gallery') || isActive('/in-the-media') ? ' active' : ''}`}>In News &amp; Gallery</Link></li>
+            <li>
+              <button
+                type="button"
+                className={`nav-mobile-link${isMediaActive ? ' active' : ''}`}
+                style={{ width: '100%', fontFamily: 'inherit', cursor: 'pointer' }}
+                aria-expanded={mobileMediaOpen}
+                aria-controls="mobile-media-sub"
+                onClick={() => setMobileMediaOpen((prev) => !prev)}
+              >
+                <span>Media</span>
+                <span aria-hidden="true">▾</span>
+              </button>
+              <ul id="mobile-media-sub" className={`nav-mobile-sub${mobileMediaOpen ? ' open' : ''}`}>
+                <li><Link to="/news-gallery#in-the-news">News</Link></li>
+                <li><Link to="/news-gallery#gallery">Gallery</Link></li>
+              </ul>
+            </li>
             <li><Link to="/testimonials" className={`nav-mobile-link${isActive('/testimonials') ? ' active' : ''}`}>Testimonials</Link></li>
             <li><Link to="/about" className={`nav-mobile-link${isActive('/about') ? ' active' : ''}`}>About Us</Link></li>
             <li><Link to="/blog" className={`nav-mobile-link${isActive('/blog') ? ' active' : ''}`}>Blog</Link></li>
@@ -183,7 +214,7 @@ export default function Layout({ children }) {
               </Link>
             </div>
             <div>
-              <h4>Quick Links</h4>
+              <h4>Other Links</h4>
               <ul className="footer-links">
                 <li><Link to="/">Home</Link></li>
                 <li><Link to="/for-individuals">For Individuals</Link></li>
@@ -192,7 +223,7 @@ export default function Layout({ children }) {
               </ul>
             </div>
             <div>
-              <h4>More Pages</h4>
+              <h4>Other Pages</h4>
               <ul className="footer-links">
                 <li><Link to="/workshops-events">Workshops &amp; Events</Link></li>
                 <li><Link to="/resources">Resources</Link></li>

@@ -2,17 +2,40 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import SeoHead from '../components/SeoHead';
 import FaqAccordion from '../components/FaqAccordion';
+import CredentialsCarousel from '../components/CredentialsCarousel';
+import TestimonialsCarousel from '../components/TestimonialsCarousel';
+import ServiceCta from '../components/ServiceCta';
 import { getScrollOffset, scrollToElementWithOffset } from '../components/Layout';
 
 const IN_PAGE_LINKS = [
-  { id: 'individual-psychotherapy', label: 'Individual Psychotherapy' },
-  { id: 'group-therapy', label: 'Group Therapy' },
-  { id: 'areas-we-support', label: 'Areas We Support' },
-  { id: 'family-parenting', label: 'Family & Parenting' },
-  { id: 'children-teens-students', label: 'Children, Teens & Students' },
-  { id: 'personal-growth', label: 'Personal Growth' },
-  { id: 'getting-started', label: 'Getting Started' },
+  { id: 'areas-we-support', label: 'Areas We Support', icon: 'heart' },
+  { id: 'individual-psychotherapy', label: '1-on-1 Therapy', icon: 'user' },
+  { id: 'group-therapy', label: 'Group Therapy', icon: 'users' },
+  { id: 'family-parenting', label: 'Family & Parenting', icon: 'home' },
+  { id: 'children-teens-students', label: 'Children & Teens', icon: 'sun' },
+  { id: 'personal-growth', label: 'Personal Growth', icon: 'compass' },
+  { id: 'getting-started', label: 'Getting Started', icon: 'check' },
 ];
+
+function TabIcon({ name }) {
+  const props = { width: 34, height: 34, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
+  switch (name) {
+    case 'user':
+      return <svg {...props}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>;
+    case 'users':
+      return <svg {...props}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>;
+    case 'heart':
+      return <svg {...props}><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>;
+    case 'home':
+      return <svg {...props}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg>;
+    case 'sun':
+      return <svg {...props}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>;
+    case 'compass':
+      return <svg {...props}><circle cx="12" cy="12" r="10" /><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" /></svg>;
+    default:
+      return <svg {...props}><polyline points="20 6 9 17 4 12" /></svg>;
+  }
+}
 
 const SUPPORT_CLUSTERS = [
   {
@@ -87,11 +110,7 @@ const INDIVIDUAL_FAQS = [
 
 export default function ForIndividualsPage() {
   const location = useLocation();
-  const [activeId, setActiveId] = useState('individual-psychotherapy');
-  const [service, setService] = useState('Individual Psychotherapy');
-  const [form, setForm] = useState({ name: '', phone: '', email: '', mode: 'Online', message: '', consent: false });
-  const [errors, setErrors] = useState({});
-  const [submitted, setSubmitted] = useState(false);
+  const [activeId, setActiveId] = useState('areas-we-support');
 
   useEffect(() => {
     if (location.hash) {
@@ -119,27 +138,9 @@ export default function ForIndividualsPage() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const jumpToForm = (selectedService) => {
-    setService(selectedService);
+  const jumpToForm = () => {
     const el = document.getElementById('individuals-enquiry');
     scrollToElementWithOffset(el);
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const nextErrors = {};
-    if (!form.name.trim()) nextErrors.name = 'Please enter your name.';
-    if (!form.phone.trim()) nextErrors.phone = 'Please enter your phone number.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) nextErrors.email = 'Please enter a valid email.';
-    if (!form.consent) nextErrors.consent = 'Please provide consent to submit.';
-
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length === 0) {
-      setSubmitted(true);
-      setForm({ name: '', phone: '', email: '', mode: 'Online', message: '', consent: false });
-    } else {
-      setSubmitted(false);
-    }
   };
 
   return (
@@ -151,7 +152,7 @@ export default function ForIndividualsPage() {
       />
 
       {/* Page Intro */}
-      <section className="page-hero" id="top">
+      <section className="page-hero page-hero-service" id="top">
         <div className="container">
           <nav className="breadcrumb" aria-label="Breadcrumb">
             <Link to="/">Home</Link> <span aria-hidden="true">/</span> <span aria-current="page">For Individuals</span>
@@ -161,30 +162,60 @@ export default function ForIndividualsPage() {
           <p className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 0, fontSize: '1.05rem', color: 'var(--color-charcoal)' }}>
             Psychotherapy is a confidential, collaborative space to explore your thoughts, feelings and behaviours. It is not about quick fixes or advice. It gives you tools to understand the roots of your distress, build healthier ways to regulate yourself, and create lasting change. Our experts offer a compassionate, non-judgmental space where you feel heard, respected and empowered.
           </p>
+
+          <nav className="hero-tab-grid" aria-label="For Individuals sections">
+            {IN_PAGE_LINKS.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={`hero-tab-box${activeId === item.id ? ' active' : ''}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToElementWithOffset(document.getElementById(item.id));
+                }}
+              >
+                <span className="hero-tab-icon">
+                  <TabIcon name={item.icon} />
+                </span>
+                <span className="hero-tab-title">{item.label}</span>
+              </a>
+            ))}
+          </nav>
         </div>
       </section>
 
-      {/* Sticky In-Page Menu */}
-      <nav className="sticky-tabbar" aria-label="For Individuals sections">
-        <div className="container tabbar-inner">
-          {IN_PAGE_LINKS.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              className={`tabbar-link${activeId === item.id ? ' active' : ''}`}
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToElementWithOffset(document.getElementById(item.id));
-              }}
-            >
-              {item.label}
-            </a>
-          ))}
+      {/* Section 2: Areas We Support */}
+      <section id="areas-we-support" className="section bg-white">
+        <div className="container">
+          <div className="text-center max-w-narrow" style={{ marginBottom: 36 }}>
+            <span className="eyebrow">Clinical Focus</span>
+            <h2>Areas We Support</h2>
+            <p>
+              Our team brings together varied specialisations so you are matched with the clinician best suited to your concern.
+            </p>
+          </div>
+
+          <div className="grid grid-2">
+            {SUPPORT_CLUSTERS.map((cluster) => (
+              <article key={cluster.title} className={`card ${cluster.tone}`}>
+                <h3>{cluster.title}</h3>
+                <p>{cluster.desc}</p>
+                <p style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--color-sage-800)', marginBottom: cluster.note ? 6 : 0 }}>
+                  {cluster.clinician}
+                </p>
+                {cluster.note && (
+                  <p style={{ fontSize: '0.86rem', fontStyle: 'italic', marginBottom: 0 }}>
+                    {cluster.note}
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
         </div>
-      </nav>
+      </section>
 
       {/* Section A: Individual Psychotherapy */}
-      <section id="individual-psychotherapy" className="section bg-white">
+      <section id="individual-psychotherapy" className="section bg-cream">
         <div className="container">
           <div className="split-feature">
             <div>
@@ -218,7 +249,7 @@ export default function ForIndividualsPage() {
       </section>
 
       {/* Section B: Group Therapy */}
-      <section id="group-therapy" className="section bg-cream">
+      <section id="group-therapy" className="section bg-white">
         <div className="container">
           <div className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 32 }}>
             <span className="eyebrow eyebrow-gold">Shared Circles</span>
@@ -257,36 +288,6 @@ export default function ForIndividualsPage() {
             >
               Join the next group
             </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Section C: Areas We Support */}
-      <section id="areas-we-support" className="section bg-white">
-        <div className="container">
-          <div className="text-center max-w-narrow" style={{ marginBottom: 36 }}>
-            <span className="eyebrow">Clinical Focus</span>
-            <h2>Areas We Support</h2>
-            <p>
-              Our team brings together varied specialisations so you are matched with the clinician best suited to your concern.
-            </p>
-          </div>
-
-          <div className="grid grid-2">
-            {SUPPORT_CLUSTERS.map((cluster) => (
-              <article key={cluster.title} className={`card ${cluster.tone}`}>
-                <h3>{cluster.title}</h3>
-                <p>{cluster.desc}</p>
-                <p style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--color-sage-800)', marginBottom: cluster.note ? 6 : 0 }}>
-                  {cluster.clinician}
-                </p>
-                {cluster.note && (
-                  <p style={{ fontSize: '0.86rem', fontStyle: 'italic', marginBottom: 0 }}>
-                    {cluster.note}
-                  </p>
-                )}
-              </article>
-            ))}
           </div>
         </div>
       </section>
@@ -389,6 +390,12 @@ export default function ForIndividualsPage() {
         </div>
       </section>
 
+      {/* Credentials & Affiliations Carousel */}
+      <CredentialsCarousel bgClass="bg-white" />
+
+      {/* Testimonials Carousel */}
+      <TestimonialsCarousel bgClass="bg-cream" />
+
       {/* FAQ */}
       <section className="section bg-white">
         <div className="container max-w-narrow">
@@ -397,105 +404,16 @@ export default function ForIndividualsPage() {
             <h2>Frequently Asked Questions</h2>
           </div>
           <FaqAccordion items={INDIVIDUAL_FAQS} idPrefix="ind-faq" />
-
-          {/* Safety Note */}
-          <div className="callout-note" style={{ marginTop: 32 }}>
-            <strong>Important Safety Note:</strong> Arivu is not an emergency service. If you or someone you know is in immediate danger or experiencing a crisis, please contact emergency services (<strong>112</strong>) or a verified Indian crisis helpline immediately:
-            {' '}<strong>Tele-MANAS (Govt. of India): 14416 / 1800-891-4416</strong> · <strong>KIRAN Helpline: 1800-599-0019</strong>.
-          </div>
         </div>
       </section>
 
-      {/* Closing Block: Individual Testimonials & Short Enquiry Form */}
-      <section className="section bg-cream-alt" id="individuals-enquiry">
-        <div className="container">
-          <div className="text-center max-w-narrow" style={{ marginBottom: 32 }}>
-            <span className="eyebrow">Client Voices</span>
-            <h2>Stories of Reflection</h2>
-            <p>Shared with written consent; names withheld for confidentiality.</p>
-          </div>
-
-          <div className="grid grid-3" style={{ marginBottom: 48 }}>
-            <article className="testimonial-card">
-              <p className="testimonial-quote">“Working with Arivu helped me understand patterns I had carried for years. I always felt heard without judgment.”</p>
-              <div><div className="testimonial-author">A. R.</div><div className="testimonial-role">Individual Psychotherapy Client</div></div>
-            </article>
-            <article className="testimonial-card">
-              <p className="testimonial-quote">“The group circle gave me comfort in knowing I wasn't alone, and practical tools to handle daily stress.”</p>
-              <div><div className="testimonial-author">N. S.</div><div className="testimonial-role">Group Therapy Participant</div></div>
-            </article>
-            <article className="testimonial-card">
-              <p className="testimonial-quote">“Our parent sessions brought calm back into how we listen to and support our teenager.”</p>
-              <div><div className="testimonial-author">P. M.</div><div className="testimonial-role">Family &amp; Parenting Client</div></div>
-            </article>
-          </div>
-
-          <div className="max-w-narrow">
-            <div className="form-card">
-              <span className="eyebrow">Enquire or Book</span>
-              <h2>Send an Individual Enquiry</h2>
-              <p>Tell us a little about what you are looking for and we will respond within 1–2 business days.</p>
-              <form onSubmit={handleSubmit} noValidate>
-                <div className="form-grid">
-                  <div className="form-grid form-grid-2">
-                    <div className="form-group">
-                      <label className="form-label" htmlFor="ind-name">Full Name *</label>
-                      <input className="form-control" type="text" id="ind-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} aria-invalid={Boolean(errors.name)} />
-                      {errors.name && <span className="form-error visible">{errors.name}</span>}
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label" htmlFor="ind-phone">Phone / WhatsApp *</label>
-                      <input className="form-control" type="tel" id="ind-phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} aria-invalid={Boolean(errors.phone)} />
-                      {errors.phone && <span className="form-error visible">{errors.phone}</span>}
-                    </div>
-                  </div>
-                  <div className="form-grid form-grid-2">
-                    <div className="form-group">
-                      <label className="form-label" htmlFor="ind-email">Email Address *</label>
-                      <input className="form-control" type="email" id="ind-email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} aria-invalid={Boolean(errors.email)} />
-                      {errors.email && <span className="form-error visible">{errors.email}</span>}
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label" htmlFor="ind-service">Service *</label>
-                      <select className="form-control" id="ind-service" value={service} onChange={(e) => setService(e.target.value)}>
-                        <option value="Individual Psychotherapy">Individual Psychotherapy</option>
-                        <option value="Group Therapy">Group Therapy</option>
-                        <option value="Family & Parenting">Family &amp; Parenting</option>
-                        <option value="Children, Teens & Students">Children, Teens &amp; Students</option>
-                        <option value="Personal Growth Coaching">Personal Growth Coaching</option>
-                        <option value="Not sure yet">Not sure yet — help me choose</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="ind-mode">Preferred Mode</label>
-                    <select className="form-control" id="ind-mode" value={form.mode} onChange={(e) => setForm({ ...form, mode: e.target.value })}>
-                      <option value="Online">Online (Video Call)</option>
-                      <option value="In-person">In-person (JP Nagar, Bengaluru)</option>
-                      <option value="Either">Either / Flexible</option>
-                    </select>
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="ind-msg">Message</label>
-                    <textarea className="form-control" id="ind-msg" rows="3" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Share your preferred timings or what brings you here..." />
-                  </div>
-                  <label className="form-checkbox">
-                    <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} />
-                    <span>I consent to ARIVU contacting me regarding my enquiry in accordance with the <Link to="/privacy-policy">Privacy Policy</Link>. *</span>
-                  </label>
-                  {errors.consent && <span className="form-error visible">{errors.consent}</span>}
-                  <button type="submit" className="btn btn-primary">Send Enquiry</button>
-                </div>
-                {submitted && (
-                  <div className="form-success visible" role="status">
-                    Thank you! Your enquiry has been received. We will connect with you shortly.
-                  </div>
-                )}
-              </form>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* CTA */}
+      <ServiceCta
+        id="individuals-enquiry"
+        heading="Ready to Begin Your Journey?"
+        description="Reach out via email or WhatsApp to schedule your confidential session."
+        bgClass="bg-cream"
+      />
     </>
   );
 }

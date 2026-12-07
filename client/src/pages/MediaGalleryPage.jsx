@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import SeoHead from '../components/SeoHead';
 import Lightbox from '../components/Lightbox';
+import { scrollToElementWithOffset } from '../components/Layout';
 import {
   GALLERY_ALBUMS,
   extractYouTubeId,
@@ -12,6 +13,7 @@ import {
 } from '../data/newsGallery';
 
 export default function MediaGalleryPage() {
+  const location = useLocation();
   const [newsItems] = useState(() => getNewsItems());
   const [videos] = useState(() => getVideos());
   const [mediaContact] = useState(() => getMediaContact());
@@ -19,6 +21,15 @@ export default function MediaGalleryPage() {
 
   const [albumFilter, setAlbumFilter] = useState('All');
   const [lightboxItem, setLightboxItem] = useState(null);
+
+  useEffect(() => {
+    if (location.hash) {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target) {
+        setTimeout(() => scrollToElementWithOffset(target), 60);
+      }
+    }
+  }, [location.hash]);
 
   const visibleGallery =
     albumFilter === 'All'
