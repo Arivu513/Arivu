@@ -234,16 +234,22 @@ export default function ButterflyHero() {
       visH = 2 * cam.position.z * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
       visW = visH * cam.aspect;
 
-      // Exact screen-space sizing: 250px width x 300px height
+      const wide = cam.aspect > 1.15;
+      // Exact screen-space sizing: 250px x 300px on desktop, 0.68x on mobile so full wings fit cleanly above the card
       const pxToWorld = visH / Math.max(h, 1);
-      const scaleX = (250 * pxToWorld) / 2.3;
-      const scaleZ = (300 * pxToWorld) / 2.1;
+      const mobileFactor = wide ? 1 : 0.68;
+      const scaleX = (250 * mobileFactor * pxToWorld) / 2.3;
+      const scaleZ = (300 * mobileFactor * pxToWorld) / 2.1;
       const uniformY = (scaleX + scaleZ) * 0.5;
       fl.scale.set(scaleX, uniformY, scaleZ);
 
-      const wide = cam.aspect > 1.15;
-      // Lands right at 60% from left (visW * 0.10) so the "arivu" wordmark sits immediately beside it
-      targetPos.set(wide ? visW * 0.10 : -0.8, wide ? 0.02 : -1.2, 0.5);
+      // Desktop: right at 60% from left; Mobile: centered in the 270px open top stage (135px from top)
+      const mobileCenterY = visH * 0.5 - 135 * pxToWorld;
+      targetPos.set(
+        wide ? visW * 0.10 : -visW * 0.13,
+        wide ? 0.02 : mobileCenterY,
+        0.5
+      );
     }
     window.addEventListener('resize', resize);
     resize();
@@ -302,10 +308,11 @@ export default function ButterflyHero() {
       }
 
       if (u < 1) {
+        const wide = cam.aspect > 1.15;
         const bz = new THREE.CubicBezierCurve3(
-          new V3(-visW / 2 - 2.6, visH * 0.14, 1.2),
-          new V3(-visW * 0.14, -visH * 0.24, 2.8),
-          new V3(targetPos.x - visW * 0.16, targetPos.y + visH * 0.32, 2.2),
+          new V3(-visW / 2 - 2.6, wide ? visH * 0.14 : visH * 0.34, 1.2),
+          new V3(-visW * 0.14, wide ? -visH * 0.24 : visH * 0.18, 2.8),
+          new V3(targetPos.x - visW * 0.16, targetPos.y + (wide ? visH * 0.32 : visH * 0.14), 2.2),
           targetPos
         );
         const e = 1 - Math.pow(1 - u, 2);
