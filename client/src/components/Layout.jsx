@@ -152,8 +152,9 @@ export default function Layout({ children }) {
             </svg>
           </button>
         </div>
+      </header>
 
-        <nav id="mobile-nav" className={`nav-mobile${mobileOpen ? ' open' : ''}`} aria-label="Mobile Navigation">
+      <nav id="mobile-nav" className={`nav-mobile${mobileOpen ? ' open' : ''}`} aria-label="Mobile Navigation">
           <ul className="nav-mobile-list">
             <li>
               <button
@@ -219,7 +220,6 @@ export default function Layout({ children }) {
             </li>
           </ul>
         </nav>
-      </header>
 
       <main id="main-content">{children}</main>
 

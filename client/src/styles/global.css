@@ -508,7 +508,7 @@ p {
   background: var(--color-cream);
   padding: 20px;
   overflow-y: auto;
-  z-index: 999;
+  z-index: 1500;
   border-top: 1px solid var(--color-border);
 }
 
@@ -2034,10 +2034,10 @@ p {
 
               @media (max-width: 859px) {
                 .butterfly-hero-3d {
-                  align-items: flex-end;
-                  padding-top: 270px;
-                  padding-bottom: 56px;
-                  min-height: 740px;
+                  align-items: flex-start;
+                  padding-top: 28px;
+                  padding-bottom: 305px;
+                  min-height: 780px;
                   height: auto;
                 }
 
@@ -2046,14 +2046,20 @@ p {
                 }
 
                 .butterfly-arivu-wordmark {
-                  top: 135px;
-                  bottom: auto;
-                  left: 36%;
+                  top: auto;
+                  bottom: 170px;
+                  left: calc(36% + 10px);
                   width: 155px;
-                  transform: translateY(-50%) translateX(-10px);
+                  transform: translateY(50%) translateX(-10px);
                 }
 
                 .butterfly-arivu-wordmark.visible {
-                  transform: translateY(-50%) translateX(0);
+                  transform: translateY(50%) translateX(0);
+                }
+
+                .butterfly-replay-btn {
+                  left: 18px;
+                  right: auto;
+                  bottom: 16px;
                 }
               }

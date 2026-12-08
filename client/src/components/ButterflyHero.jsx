@@ -243,8 +243,8 @@ export default function ButterflyHero() {
       const uniformY = (scaleX + scaleZ) * 0.5;
       fl.scale.set(scaleX, uniformY, scaleZ);
 
-      // Desktop: right at 60% from left; Mobile: centered in the 270px open top stage (135px from top)
-      const mobileCenterY = visH * 0.5 - 135 * pxToWorld;
+      // Desktop: right at 60% from left; Mobile: centered in the 305px open bottom stage (170px from bottom)
+      const mobileCenterY = -visH * 0.5 + 170 * pxToWorld;
       targetPos.set(
         wide ? visW * 0.10 : -visW * 0.13,
         wide ? 0.02 : mobileCenterY,
@@ -310,9 +310,9 @@ export default function ButterflyHero() {
       if (u < 1) {
         const wide = cam.aspect > 1.15;
         const bz = new THREE.CubicBezierCurve3(
-          new V3(-visW / 2 - 2.6, wide ? visH * 0.14 : visH * 0.34, 1.2),
-          new V3(-visW * 0.14, wide ? -visH * 0.24 : visH * 0.18, 2.8),
-          new V3(targetPos.x - visW * 0.16, targetPos.y + (wide ? visH * 0.32 : visH * 0.14), 2.2),
+          new V3(-visW / 2 - 2.6, wide ? visH * 0.14 : -visH * 0.10, 1.2),
+          new V3(-visW * 0.14, wide ? -visH * 0.24 : -visH * 0.34, 2.8),
+          new V3(targetPos.x - visW * 0.16, targetPos.y + (wide ? visH * 0.32 : visH * 0.12), 2.2),
           targetPos
         );
         const e = 1 - Math.pow(1 - u, 2);
