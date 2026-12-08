@@ -4,22 +4,22 @@ import SeoHead from '../components/SeoHead';
 import Lightbox from '../components/Lightbox';
 import { scrollToElementWithOffset } from '../components/Layout';
 import {
-  GALLERY_ALBUMS,
-  extractYouTubeId,
+  getGalleryItemImages,
   getGalleryItems,
   getMediaContact,
   getNewsItems,
   getVideos,
+  getYouTubeEmbedUrl,
 } from '../data/newsGallery';
 
 export default function MediaGalleryPage() {
   const location = useLocation();
   const [newsItems] = useState(() => getNewsItems());
+  const [showAllNews, setShowAllNews] = useState(false);
   const [videos] = useState(() => getVideos());
   const [mediaContact] = useState(() => getMediaContact());
   const [galleryItems] = useState(() => getGalleryItems());
 
-  const [albumFilter, setAlbumFilter] = useState('All');
   const [lightboxItem, setLightboxItem] = useState(null);
 
   useEffect(() => {
@@ -31,10 +31,15 @@ export default function MediaGalleryPage() {
     }
   }, [location.hash]);
 
-  const visibleGallery =
-    albumFilter === 'All'
-      ? galleryItems
-      : galleryItems.filter((item) => item.album === albumFilter);
+  const visibleNews = showAllNews ? newsItems : newsItems.slice(0, 6);
+
+  const openLightbox = (imgSrc, entry, idx) => {
+    setLightboxItem({
+      src: imgSrc,
+      alt: `${entry.title} (${idx + 1})`,
+      caption: `${entry.title} — ${entry.caption}`,
+    });
+  };
 
   return (
     <>
@@ -61,8 +66,8 @@ export default function MediaGalleryPage() {
         <div className="container">
           <span className="eyebrow">Press &amp; Publications</span>
           <h2>In the News</h2>
-          <div className="grid grid-2" style={{ marginBottom: 48 }}>
-            {newsItems.map((item) => (
+          <div className="grid grid-3" style={{ marginBottom: newsItems.length > 6 ? 20 : 48 }}>
+            {visibleNews.map((item) => (
               <article key={item.id} className="card" style={{ padding: 0, overflow: 'hidden' }}>
                 <img
                   src={item.thumbnail || '/assets/images/corporate-coaching.svg'}
@@ -86,19 +91,31 @@ export default function MediaGalleryPage() {
             ))}
           </div>
 
-          {/* Video Features (5 YouTube Videos) */}
+          {newsItems.length > 6 && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 48 }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setShowAllNews((prev) => !prev)}
+              >
+                {showAllNews ? 'Show Less' : 'See More →'}
+              </button>
+            </div>
+          )}
+
+          {/* Video Features (YouTube Iframes) */}
           <span className="eyebrow eyebrow-gold">Video Features</span>
           <h2>Featured YouTube Talks</h2>
           <div className="grid grid-3" style={{ marginBottom: 48 }}>
             {videos.map((vid) => {
-              const ytId = extractYouTubeId(vid.url);
+              const embedUrl = getYouTubeEmbedUrl(vid.url);
               return (
                 <article key={vid.id} className="card">
                   <div style={{ aspectRatio: '16/9', borderRadius: 'var(--radius-sm)', overflow: 'hidden', background: 'var(--color-sage-100)', marginBottom: 14 }}>
-                    {ytId ? (
+                    {embedUrl ? (
                       <iframe
                         title={vid.title}
-                        src={`https://www.youtube.com/embed/${ytId}`}
+                        src={embedUrl}
                         width="100%"
                         height="100%"
                         style={{ border: 0 }}
@@ -135,29 +152,18 @@ export default function MediaGalleryPage() {
             })}
           </div>
 
-          {/* Media Contact Block for Journalists */}
+          {/* Media Contact Block for Journalists (Sub-heading + Paragraph + Right Email Button) */}
           <div className="card card-sage" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 24 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 18, flex: '1 1 380px' }}>
-              <img
-                src={mediaContact.photo || '/assets/images/jayanthi-portrait.svg'}
-                alt={mediaContact.name}
-                loading="lazy"
-                width="84"
-                height="84"
-                style={{ width: 84, height: 84, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--color-sage-200)', flexShrink: 0 }}
-              />
-              <div>
-                <span className="eyebrow" style={{ marginBottom: 6 }}>Media Contact for Journalists</span>
-                <h3 style={{ marginBottom: 4 }}>{mediaContact.name}</h3>
-                <p style={{ marginBottom: 0, fontSize: '0.93rem' }}>
-                  For press interviews, expert commentary, or media kits, reach out directly:
-                </p>
-              </div>
+            <div style={{ flex: '1 1 380px' }}>
+              <span className="eyebrow" style={{ marginBottom: 8 }}>Media Contact for Journalists</span>
+              <p style={{ marginBottom: 0, fontSize: '0.98rem', color: 'var(--color-charcoal)' }}>
+                For press interviews, expert commentary, or media kits, reach out directly:
+              </p>
             </div>
             <a
               href={`mailto:${mediaContact.email}?subject=Media%20Enquiry%20-%20ARIVU`}
               className="btn btn-primary"
-              aria-label={`Email ${mediaContact.name} at ${mediaContact.email}`}
+              aria-label={`Email media contact at ${mediaContact.email}`}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="2" y="4" width="20" height="16" rx="2" />
@@ -169,51 +175,122 @@ export default function MediaGalleryPage() {
         </div>
       </section>
 
-      {/* Section B: Gallery */}
+      {/* Section B: Gallery (Admin-managed alternating mosaic view) */}
       <section className="section bg-cream" id="gallery">
         <div className="container">
           <span className="eyebrow">Visual Proof</span>
           <h2>Gallery</h2>
           <p>Albums by programme type. Click any photograph to view it larger with its full caption.</p>
 
-          <div className="filter-bar">
-            <div className="filter-pills" role="group" aria-label="Filter gallery by album">
-              {['All', ...GALLERY_ALBUMS].map((album) => (
-                <button
-                  key={album}
-                  type="button"
-                  className={`filter-pill${albumFilter === album ? ' active' : ''}`}
-                  onClick={() => setAlbumFilter(album)}
-                >
-                  {album}
-                </button>
-              ))}
-            </div>
-          </div>
+          {galleryItems.length > 0 ? (
+            galleryItems.map((entry, entryIdx) => {
+              const imgs = getGalleryItemImages(entry);
+              const isReversed = entryIdx % 2 === 1;
+              const smallTop = imgs.slice(0, 2);
+              const bigTop = imgs.slice(2, 4);
+              const extraImgs = imgs.slice(4);
 
-          <div className="gallery-grid">
-            {visibleGallery.map((photo) => (
-              <button
-                key={photo.id}
-                type="button"
-                className="gallery-item"
-                onClick={() =>
-                  setLightboxItem({
-                    src: photo.src,
-                    alt: photo.title,
-                    caption: `${photo.title} — ${photo.caption}`,
-                  })
-                }
-              >
-                <img src={photo.src} alt={photo.title} loading="lazy" width="640" height="400" />
-                <div className="gallery-caption">
-                  <span className="tag" style={{ marginBottom: 6 }}>{photo.album}</span>
-                  <div style={{ fontWeight: 600, color: 'var(--color-charcoal)', marginBottom: 2 }}>{photo.title}</div>
-                  <div style={{ fontSize: '0.84rem' }}>{photo.caption}</div>
+              const extraRows = [];
+              for (let i = 0; i < extraImgs.length; i += 3) {
+                extraRows.push(extraImgs.slice(i, i + 3));
+              }
+
+              return (
+                <div key={entry.id} className="mosaic-album-block">
+                  {/* Row 1: Text + 2 small images on one side, 2 big images on the opposite side */}
+                  <div className={`mosaic-split-row${isReversed ? ' mosaic-reversed' : ''}`}>
+                    <div className="mosaic-col-stack mosaic-primary-col">
+                      <div className="mosaic-info-tile">
+                        <span className="eyebrow eyebrow-gold" style={{ alignSelf: 'flex-start', marginBottom: 10 }}>
+                          {entry.album}
+                        </span>
+                        <h3 style={{ marginBottom: 8 }}>{entry.title}</h3>
+                        <p style={{ marginBottom: 0, fontSize: '0.94rem' }}>{entry.caption}</p>
+                      </div>
+                      {smallTop.length > 0 && (
+                        <div className="mosaic-small-pair">
+                          {smallTop.map((imgSrc, i) => (
+                            <button
+                              key={`${entry.id}-s-${i}`}
+                              type="button"
+                              className="mosaic-tile"
+                              onClick={() => openLightbox(imgSrc, entry, i)}
+                            >
+                              <img src={imgSrc} alt={`${entry.title} (${i + 1})`} loading="lazy" />
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {bigTop.length > 0 && (
+                      <div className="mosaic-secondary-col">
+                        <div className="mosaic-big-pair" style={bigTop.length === 1 ? { gridTemplateColumns: '1fr' } : undefined}>
+                          {bigTop.map((imgSrc, i) => (
+                            <button
+                              key={`${entry.id}-b-${i}`}
+                              type="button"
+                              className="mosaic-tile"
+                              onClick={() => openLightbox(imgSrc, entry, i + 2)}
+                            >
+                              <img src={imgSrc} alt={`${entry.title} (${i + 3})`} loading="lazy" />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Additional Rows (6-8+ images): 1 big image on primary side + 2 small images on opposite side */}
+                  {extraRows.map((chunk, chunkIdx) => {
+                    const bigExtra = chunk[0];
+                    const smallExtras = chunk.slice(1, 3);
+                    const baseIdx = 4 + chunkIdx * 3;
+                    return (
+                      <div
+                        key={`${entry.id}-row-${chunkIdx}`}
+                        className={`mosaic-split-row${isReversed ? ' mosaic-reversed' : ''}`}
+                        style={{ marginTop: 14 }}
+                      >
+                        <div className="mosaic-primary-col">
+                          {bigExtra && (
+                            <button
+                              type="button"
+                              className="mosaic-tile mosaic-big-single"
+                              onClick={() => openLightbox(bigExtra, entry, baseIdx)}
+                            >
+                              <img src={bigExtra} alt={`${entry.title} (${baseIdx + 1})`} loading="lazy" />
+                            </button>
+                          )}
+                        </div>
+                        {smallExtras.length > 0 && (
+                          <div className="mosaic-secondary-col">
+                            <div className="mosaic-small-pair" style={{ height: '100%' }}>
+                              {smallExtras.map((imgSrc, i) => (
+                                <button
+                                  key={`${entry.id}-ex-${chunkIdx}-${i}`}
+                                  type="button"
+                                  className="mosaic-tile"
+                                  style={{ height: '100%', minHeight: 200 }}
+                                  onClick={() => openLightbox(imgSrc, entry, baseIdx + 1 + i)}
+                                >
+                                  <img src={imgSrc} alt={`${entry.title} (${baseIdx + 2 + i})`} loading="lazy" />
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
-              </button>
-            ))}
-          </div>
+              );
+            })
+          ) : (
+            <div className="card bg-white text-center" style={{ padding: '32px 24px' }}>
+              <p style={{ marginBottom: 0 }}>Gallery albums added from the Admin Panel will appear here in mosaic view.</p>
+            </div>
+          )}
 
           <div className="callout-note" style={{ marginTop: 32 }}>
             <strong>Consent &amp; Privacy Note:</strong> Written permission is confirmed prior to publishing any photographs of children, especially children with disabilities.

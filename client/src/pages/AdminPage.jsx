@@ -15,15 +15,12 @@ import { getCredentials, resetCredentials, saveCredentials } from '../data/crede
 import {
   GALLERY_ALBUMS,
   getGalleryItems,
-  getMediaContact,
   getNewsItems,
   getVideos,
   resetGalleryItems,
-  resetMediaContact,
   resetNewsItems,
   resetVideos,
   saveGalleryItems,
-  saveMediaContact,
   saveNewsItems,
   saveVideos,
 } from '../data/newsGallery';
@@ -109,7 +106,8 @@ const EMPTY_GALLERY = {
   album: GALLERY_ALBUMS[0],
   title: '',
   caption: '',
-  src: '/assets/images/workshop-session.svg',
+  src: '',
+  images: [],
 };
 
 const EMPTY_BLOG = {
@@ -193,9 +191,6 @@ export default function AdminPage() {
   const [editingVideoId, setEditingVideoId] = useState(null);
   const [videoError, setVideoError] = useState('');
   const [videoStatus, setVideoStatus] = useState('');
-
-  const [mediaContact, setMediaContact] = useState(() => getMediaContact());
-  const [contactStatus, setContactStatus] = useState('');
 
   const [galleryItems, setGalleryItems] = useState(() => getGalleryItems());
   const [galleryForm, setGalleryForm] = useState(EMPTY_GALLERY);
@@ -538,32 +533,72 @@ export default function AdminPage() {
     setVideoStatus('Video removed.');
   };
 
-  const handleSaveMediaContact = (e) => {
-    e.preventDefault();
-    saveMediaContact(mediaContact);
-    setContactStatus('Journalist media contact saved.');
+  const [galleryUrlInput, setGalleryUrlInput] = useState('');
+
+  const handleAddGalleryFiles = (fileList) => {
+    if (!fileList || fileList.length === 0) return;
+    Array.from(fileList).forEach((file) => {
+      readFileAsDataUrl(file, (url) => {
+        setGalleryForm((prev) => {
+          const nextImages = [...(prev.images || []), url];
+          return { ...prev, images: nextImages, src: prev.src || nextImages[0] || '' };
+        });
+      });
+    });
+  };
+
+  const handleAddGalleryUrl = () => {
+    const trimmed = galleryUrlInput.trim();
+    if (!trimmed) return;
+    setGalleryForm((prev) => {
+      const nextImages = [...(prev.images || []), trimmed];
+      return { ...prev, images: nextImages, src: prev.src || nextImages[0] || '' };
+    });
+    setGalleryUrlInput('');
+  };
+
+  const handleRemoveGalleryImage = (idx) => {
+    setGalleryForm((prev) => {
+      const nextImages = (prev.images || []).filter((_, i) => i !== idx);
+      return { ...prev, images: nextImages, src: nextImages[0] || '' };
+    });
   };
 
   const handleSaveGallery = (e) => {
     e.preventDefault();
-    if (!galleryForm.title.trim() || !galleryForm.caption.trim() || !galleryForm.src.trim()) {
-      setGalleryError('Please fill in Title, Caption, and Photo.');
+    const images = (galleryForm.images && galleryForm.images.length > 0)
+      ? galleryForm.images
+      : (galleryForm.src?.trim() ? [galleryForm.src.trim()] : []);
+    if (!galleryForm.title.trim() || !galleryForm.caption.trim() || images.length === 0) {
+      setGalleryError('Please fill in Heading, Paragraph/Description, and at least 1 Image.');
       return;
     }
     setGalleryError('');
+    const payload = {
+      ...galleryForm,
+      title: galleryForm.title.trim(),
+      caption: galleryForm.caption.trim(),
+      images,
+      src: images[0],
+    };
     const updated = editingGalleryId
-      ? galleryItems.map((g) => (g.id === editingGalleryId ? { ...galleryForm, id: editingGalleryId } : g))
-      : [{ ...galleryForm, id: `gal-${Date.now()}` }, ...galleryItems];
+      ? galleryItems.map((g) => (g.id === editingGalleryId ? { ...payload, id: editingGalleryId } : g))
+      : [{ ...payload, id: `gal-${Date.now()}` }, ...galleryItems];
     setGalleryItems(updated);
     saveGalleryItems(updated);
-    setGalleryStatus(editingGalleryId ? 'Gallery photo updated.' : 'Gallery photo added.');
+    setGalleryStatus(editingGalleryId ? 'Gallery album updated.' : 'Gallery album added.');
     setGalleryForm(EMPTY_GALLERY);
+    setGalleryUrlInput('');
     setEditingGalleryId(null);
   };
 
   const handleEditGallery = (item) => {
+    const imgs = Array.isArray(item.images) && item.images.length > 0
+      ? item.images
+      : (item.src ? [item.src] : []);
     setEditingGalleryId(item.id);
-    setGalleryForm({ ...EMPTY_GALLERY, ...item });
+    setGalleryForm({ ...EMPTY_GALLERY, ...item, images: imgs, src: imgs[0] || '' });
+    setGalleryUrlInput('');
     setGalleryError('');
     setGalleryStatus('');
   };
@@ -824,15 +859,15 @@ export default function AdminPage() {
               </div>
 
               {activePageTab === 'workshops' && (
-                /* ==================== PAGE 1: WORKSHOPS & EVENTS (2 SEPARATE SECTIONS) ==================== */
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 56 }}>
-                  {/* Section 1: Upcoming Workshops & Events */}
+                /* ==================== PAGE 1: WORKSHOPS & EVENTS (UNIFIED SECTION) ==================== */
+                <div>
+                  {/* Upcoming & Past Workshops (Tracked automatically by date) */}
                   <div>
                     <div style={{ marginBottom: 24, paddingBottom: 12, borderBottom: '1px solid var(--color-border)' }}>
-                      <span className="eyebrow eyebrow-gold">Workshops &amp; Events · Section 1</span>
-                      <h2 style={{ marginBottom: 4 }}>Upcoming Workshops &amp; Events</h2>
+                      <span className="eyebrow eyebrow-gold">Workshops &amp; Events</span>
+                      <h2 style={{ marginBottom: 4 }}>Manage Workshops &amp; Events</h2>
                       <p style={{ marginBottom: 0 }}>
-                        Events whose date passes automatically move into <strong>Past Events &amp; Mini Case Studies</strong> and disappear from the registration form.
+                        Add upcoming or past-dated events here. Events whose date has passed automatically appear in the <strong>Past Events</strong> grid on <code>/workshops-events</code>.
                       </p>
                     </div>
 
@@ -949,79 +984,6 @@ export default function AdminPage() {
                               </article>
                             );
                           })}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Section 2: Past Events & Mini Case Studies */}
-                  <div>
-                    <div style={{ marginBottom: 24, paddingBottom: 12, borderBottom: '1px solid var(--color-border)' }}>
-                      <span className="eyebrow">Workshops &amp; Events · Section 2</span>
-                      <h2 style={{ marginBottom: 4 }}>Past Events &amp; Mini Case Studies</h2>
-                      <p style={{ marginBottom: 0 }}>Add or enhance past event case studies with outcomes and photos.</p>
-                    </div>
-
-                    <div className="grid grid-2" style={{ alignItems: 'start', gap: 32 }}>
-                      <div className="form-card">
-                        <h3>{editingPastId ? 'Edit Past Event Case Study' : 'Add Past Event Case Study'}</h3>
-                        <form onSubmit={handleSavePast} className="form-grid" noValidate>
-                          <div className="form-group">
-                            <label className="form-label" htmlFor="past-name">Event Name *</label>
-                            <input id="past-name" type="text" className="form-control" value={pastForm.name} onChange={(e) => setPastForm({ ...pastForm, name: e.target.value })} placeholder="e.g., Summer Camp at Karnataka Spastics Society" />
-                          </div>
-                          <div className="form-grid form-grid-2">
-                            <div className="form-group">
-                              <label className="form-label" htmlFor="past-date">Date *</label>
-                              <input id="past-date" type="text" className="form-control" value={pastForm.date} onChange={(e) => setPastForm({ ...pastForm, date: e.target.value })} placeholder="e.g., May 2025" />
-                            </div>
-                            <div className="form-group">
-                              <label className="form-label" htmlFor="past-aud">Audience *</label>
-                              <input id="past-aud" type="text" className="form-control" value={pastForm.audience} onChange={(e) => setPastForm({ ...pastForm, audience: e.target.value })} placeholder="e.g., Institutions · College Students" />
-                            </div>
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" htmlFor="past-outcome">One-Line Outcome *</label>
-                            <textarea id="past-outcome" rows="3" className="form-control" value={pastForm.outcome} onChange={(e) => setPastForm({ ...pastForm, outcome: e.target.value })} placeholder="Key outcome or impact from this event..." />
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" htmlFor="past-p1">Photo 1 (URL or Upload)</label>
-                            <input id="past-p1" type="text" className="form-control" value={pastForm.photo1} onChange={(e) => setPastForm({ ...pastForm, photo1: e.target.value })} />
-                            <input type="file" accept="image/*" onChange={(e) => readFileAsDataUrl(e.target.files?.[0], (url) => setPastForm((p) => ({ ...p, photo1: url })))} style={{ marginTop: 6, fontSize: '0.88rem' }} />
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" htmlFor="past-p2">Photo 2 (URL or Upload)</label>
-                            <input id="past-p2" type="text" className="form-control" value={pastForm.photo2} onChange={(e) => setPastForm({ ...pastForm, photo2: e.target.value })} />
-                            <input type="file" accept="image/*" onChange={(e) => readFileAsDataUrl(e.target.files?.[0], (url) => setPastForm((p) => ({ ...p, photo2: url })))} style={{ marginTop: 6, fontSize: '0.88rem' }} />
-                          </div>
-                          {pastError && <span className="form-error visible">{pastError}</span>}
-                          {pastStatus && <div className="form-success visible" role="status">{pastStatus}</div>}
-                          <div className="btn-group">
-                            <button type="submit" className="btn btn-primary">{editingPastId ? 'Save Past Event' : 'Add Past Event'}</button>
-                            {editingPastId && (
-                              <button type="button" className="btn btn-secondary" onClick={() => { setEditingPastId(null); setPastForm(EMPTY_PAST_EVENT); }}>Cancel Edit</button>
-                            )}
-                          </div>
-                        </form>
-                      </div>
-
-                      <div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-                          <h3 style={{ margin: 0 }}>Published Case Studies ({pastEvents.length})</h3>
-                          <button type="button" className="btn btn-secondary btn-sm" onClick={handleResetPast}>Reset Defaults</button>
-                        </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                          {pastEvents.map((cs) => (
-                            <article key={cs.id} className="card" style={{ padding: 18 }}>
-                              <span className="tag" style={{ marginBottom: 6 }}>{cs.date} · {cs.audience}</span>
-                              <h4 style={{ marginBottom: 6 }}>{cs.name}</h4>
-                              <p style={{ fontSize: '0.86rem', marginBottom: 10 }}>{cs.outcome}</p>
-                              <div className="btn-group">
-                                <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleEditPast(cs)}>Edit</button>
-                                <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleDeletePast(cs.id)}>Delete</button>
-                              </div>
-                            </article>
-                          ))}
                         </div>
                       </div>
                     </div>
@@ -1308,47 +1270,18 @@ export default function AdminPage() {
                     </div>
                   </div>
 
-                  {/* Section 3: Media Contact for Journalists */}
+                  {/* Section 3: Gallery (Heading, Paragraph & Multiple Mosaic Images) */}
                   <div>
                     <div style={{ marginBottom: 24, paddingBottom: 12, borderBottom: '1px solid var(--color-border)' }}>
-                      <span className="eyebrow">In News &amp; Gallery · Section 3</span>
-                      <h2 style={{ marginBottom: 4 }}>Journalist Media Contact</h2>
-                    </div>
-                    <div className="form-card max-w-narrow" style={{ marginLeft: 0 }}>
-                      <form onSubmit={handleSaveMediaContact} className="form-grid">
-                        <div className="form-grid form-grid-2">
-                          <div className="form-group">
-                            <label className="form-label" htmlFor="mc-name">Contact Name *</label>
-                            <input id="mc-name" type="text" className="form-control" value={mediaContact.name} onChange={(e) => setMediaContact({ ...mediaContact, name: e.target.value })} />
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" htmlFor="mc-email">Email ID *</label>
-                            <input id="mc-email" type="email" className="form-control" value={mediaContact.email} onChange={(e) => setMediaContact({ ...mediaContact, email: e.target.value })} />
-                          </div>
-                        </div>
-                        <div className="form-group">
-                          <label className="form-label" htmlFor="mc-photo">Photo (URL or Upload)</label>
-                          <input id="mc-photo" type="text" className="form-control" value={mediaContact.photo} onChange={(e) => setMediaContact({ ...mediaContact, photo: e.target.value })} />
-                          <input type="file" accept="image/*" onChange={(e) => readFileAsDataUrl(e.target.files?.[0], (url) => setMediaContact((p) => ({ ...p, photo: url })))} style={{ marginTop: 6, fontSize: '0.88rem' }} />
-                        </div>
-                        {contactStatus && <div className="form-success visible" role="status">{contactStatus}</div>}
-                        <div className="btn-group">
-                          <button type="submit" className="btn btn-primary">Save Media Contact</button>
-                          <button type="button" className="btn btn-secondary" onClick={() => setMediaContact(resetMediaContact())}>Reset Default</button>
-                        </div>
-                      </form>
-                    </div>
-                  </div>
-
-                  {/* Section 4: Gallery (Photo + Title) */}
-                  <div>
-                    <div style={{ marginBottom: 24, paddingBottom: 12, borderBottom: '1px solid var(--color-border)' }}>
-                      <span className="eyebrow eyebrow-gold">In News &amp; Gallery · Section 4</span>
-                      <h2 style={{ marginBottom: 4 }}>Gallery (Photo + Title)</h2>
+                      <span className="eyebrow eyebrow-gold">In News &amp; Gallery · Section 3</span>
+                      <h2 style={{ marginBottom: 4 }}>Gallery (Heading, Paragraph &amp; Multiple Images)</h2>
+                      <p style={{ marginBottom: 0 }}>
+                        Mosaic layout alternates automatically per gallery: Entry 1 places Heading + 2 small images on the Left and 2 big images on the Right (with extra images flowing as 1 big left + 2 small right); Entry 2 mirrors to the opposite side.
+                      </p>
                     </div>
                     <div className="grid grid-2" style={{ alignItems: 'start', gap: 32 }}>
                       <div className="form-card">
-                        <h3>{editingGalleryId ? 'Edit Gallery Photo' : 'Add Gallery Photo'}</h3>
+                        <h3>{editingGalleryId ? 'Edit Gallery Entry' : 'Add Gallery Entry'}</h3>
                         <form onSubmit={handleSaveGallery} className="form-grid" noValidate>
                           <div className="form-group">
                             <label className="form-label" htmlFor="gal-album">Album *</label>
@@ -1357,48 +1290,103 @@ export default function AdminPage() {
                             </select>
                           </div>
                           <div className="form-group">
-                            <label className="form-label" htmlFor="gal-title">Title *</label>
+                            <label className="form-label" htmlFor="gal-title">Heading *</label>
                             <input id="gal-title" type="text" className="form-control" value={galleryForm.title} onChange={(e) => setGalleryForm({ ...galleryForm, title: e.target.value })} placeholder="e.g., Karnataka Spastics Society Summer Camp" />
                           </div>
                           <div className="form-group">
-                            <label className="form-label" htmlFor="gal-cap">Client / Venue &amp; Date *</label>
-                            <input id="gal-cap" type="text" className="form-control" value={galleryForm.caption} onChange={(e) => setGalleryForm({ ...galleryForm, caption: e.target.value })} placeholder="e.g., Bengaluru · April 2025" />
+                            <label className="form-label" htmlFor="gal-cap">Paragraph / Description *</label>
+                            <textarea id="gal-cap" rows="3" className="form-control" value={galleryForm.caption} onChange={(e) => setGalleryForm({ ...galleryForm, caption: e.target.value })} placeholder="Short paragraph naming the client/venue, date, and highlights..." />
                           </div>
                           <div className="form-group">
-                            <label className="form-label" htmlFor="gal-src">Photo (URL or Upload) *</label>
-                            <input id="gal-src" type="text" className="form-control" value={galleryForm.src} onChange={(e) => setGalleryForm({ ...galleryForm, src: e.target.value })} />
-                            <input type="file" accept="image/*" onChange={(e) => readFileAsDataUrl(e.target.files?.[0], (url) => setGalleryForm((p) => ({ ...p, src: url })))} style={{ marginTop: 6, fontSize: '0.88rem' }} />
+                            <label className="form-label" htmlFor="gal-files">Upload Multiple Images *</label>
+                            <input
+                              id="gal-files"
+                              type="file"
+                              accept="image/*"
+                              multiple
+                              onChange={(e) => handleAddGalleryFiles(e.target.files)}
+                              style={{ fontSize: '0.88rem' }}
+                            />
+                            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                              <input
+                                type="url"
+                                className="form-control"
+                                value={galleryUrlInput}
+                                onChange={(e) => setGalleryUrlInput(e.target.value)}
+                                placeholder="Or paste an image URL and click Add"
+                              />
+                              <button type="button" className="btn btn-secondary btn-sm" onClick={handleAddGalleryUrl}>
+                                Add
+                              </button>
+                            </div>
+                            {galleryForm.images?.length > 0 && (
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 12 }}>
+                                {galleryForm.images.map((imgUrl, idx) => (
+                                  <div key={idx} style={{ position: 'relative', width: 76, height: 60 }}>
+                                    <img
+                                      src={imgUrl}
+                                      alt={`Preview ${idx + 1}`}
+                                      style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border)' }}
+                                    />
+                                    <button
+                                      type="button"
+                                      aria-label="Remove image"
+                                      onClick={() => handleRemoveGalleryImage(idx)}
+                                      style={{
+                                        position: 'absolute',
+                                        top: -6,
+                                        right: -6,
+                                        width: 20,
+                                        height: 20,
+                                        borderRadius: '50%',
+                                        border: 'none',
+                                        background: 'var(--color-charcoal)',
+                                        color: '#fff',
+                                        fontSize: '0.75rem',
+                                        cursor: 'pointer',
+                                        lineHeight: 1,
+                                      }}
+                                    >
+                                      ×
+                                    </button>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </div>
                           {galleryError && <span className="form-error visible">{galleryError}</span>}
                           {galleryStatus && <div className="form-success visible" role="status">{galleryStatus}</div>}
                           <div className="btn-group">
-                            <button type="submit" className="btn btn-primary">{editingGalleryId ? 'Save Photo' : 'Add Photo'}</button>
-                            {editingGalleryId && <button type="button" className="btn btn-secondary" onClick={() => { setEditingGalleryId(null); setGalleryForm(EMPTY_GALLERY); }}>Cancel</button>}
+                            <button type="submit" className="btn btn-primary">{editingGalleryId ? 'Save Gallery Entry' : 'Add Gallery Entry'}</button>
+                            {editingGalleryId && <button type="button" className="btn btn-secondary" onClick={() => { setEditingGalleryId(null); setGalleryForm(EMPTY_GALLERY); setGalleryUrlInput(''); }}>Cancel</button>}
                           </div>
                         </form>
                       </div>
                       <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-                          <h3 style={{ margin: 0 }}>Published Photos ({galleryItems.length})</h3>
+                          <h3 style={{ margin: 0 }}>Published Gallery ({galleryItems.length})</h3>
                           <button type="button" className="btn btn-secondary btn-sm" onClick={() => setGalleryItems(resetGalleryItems())}>Reset Defaults</button>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                          {galleryItems.map((g) => (
-                            <article key={g.id} className="card" style={{ padding: 16 }}>
-                              <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
-                                <img src={g.src} alt={g.title} style={{ width: 88, height: 64, borderRadius: 'var(--radius-sm)', objectFit: 'cover', flexShrink: 0 }} />
-                                <div style={{ flex: '1 1 180px' }}>
-                                  <span className="tag" style={{ marginBottom: 4 }}>{g.album}</span>
-                                  <h4 style={{ marginBottom: 2 }}>{g.title}</h4>
-                                  <p style={{ fontSize: '0.84rem', marginBottom: 8 }}>{g.caption}</p>
-                                  <div className="btn-group">
-                                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleEditGallery(g)}>Edit</button>
-                                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleDeleteGallery(g.id)}>Delete</button>
+                          {galleryItems.map((g) => {
+                            const imgs = Array.isArray(g.images) && g.images.length > 0 ? g.images : (g.src ? [g.src] : []);
+                            return (
+                              <article key={g.id} className="card" style={{ padding: 16 }}>
+                                <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
+                                  <img src={imgs[0]} alt={g.title} style={{ width: 88, height: 64, borderRadius: 'var(--radius-sm)', objectFit: 'cover', flexShrink: 0 }} />
+                                  <div style={{ flex: '1 1 180px' }}>
+                                    <span className="tag" style={{ marginBottom: 4 }}>{g.album} · {imgs.length} photo{imgs.length === 1 ? '' : 's'}</span>
+                                    <h4 style={{ marginBottom: 2 }}>{g.title}</h4>
+                                    <p style={{ fontSize: '0.84rem', marginBottom: 8 }}>{g.caption}</p>
+                                    <div className="btn-group">
+                                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleEditGallery(g)}>Edit</button>
+                                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleDeleteGallery(g.id)}>Delete</button>
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
-                            </article>
-                          ))}
+                              </article>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>

@@ -71,50 +71,7 @@ export const DEFAULT_MEDIA_CONTACT = {
   email: 'arivujrp@gmail.com',
 };
 
-export const DEFAULT_GALLERY_ITEMS = [
-  {
-    id: 'gal-1',
-    album: 'Corporate workshops',
-    title: 'Leadership & Emotional Resilience Workshop',
-    caption: 'Bengaluru Corporate Partner · February 2025',
-    src: '/assets/images/corporate-coaching.svg',
-  },
-  {
-    id: 'gal-2',
-    album: 'Frontline training',
-    title: 'Frontline & Hospitality Soft-Skills Batch',
-    caption: 'Stewards & Service Teams (including Indian Railways batches) · 2024',
-    src: '/assets/images/workshop-session.svg',
-  },
-  {
-    id: 'gal-3',
-    album: 'Institutions',
-    title: 'GKVK & Agricultural Science College Session',
-    caption: 'GKVK / Agricultural Science College · April–May 2025',
-    src: '/assets/images/school-program.svg',
-  },
-  {
-    id: 'gal-4',
-    album: 'Institutions',
-    title: 'MBA & PUC Student Development (Kalladka)',
-    caption: 'MBA & PUC Students at Kalladka · 2024–2025',
-    src: '/assets/images/school-program.svg',
-  },
-  {
-    id: 'gal-5',
-    album: 'Social impact',
-    title: 'Karnataka Spastics Society Summer Camp',
-    caption: 'Karnataka Spastics Society, Bengaluru · April 2025',
-    src: '/assets/images/workshop-session.svg',
-  },
-  {
-    id: 'gal-6',
-    album: 'Celebrations and special days',
-    title: 'World Mental Health Day Community Circle',
-    caption: 'Arivu Centre, JP Nagar · October 2024',
-    src: '/assets/images/workshop-session.svg',
-  },
-];
+export const DEFAULT_GALLERY_ITEMS = [];
 
 function readStore(key, fallback) {
   try {
@@ -171,8 +128,26 @@ export const resetGalleryItems = () => {
   return DEFAULT_GALLERY_ITEMS;
 };
 
+export function getGalleryItemImages(item) {
+  if (Array.isArray(item?.images) && item.images.length > 0) {
+    return item.images.filter(Boolean);
+  }
+  return item?.src ? [item.src] : [];
+}
+
 export function extractYouTubeId(url) {
   if (!url) return null;
-  const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
   return match ? match[1] : null;
+}
+
+export function getYouTubeEmbedUrl(url) {
+  const id = extractYouTubeId(url);
+  if (id) return `https://www.youtube.com/embed/${id}`;
+  if (!url) return null;
+  const handleMatch = url.match(/youtube\.com\/@([A-Za-z0-9_.-]+)/i);
+  if (handleMatch) {
+    return `https://www.youtube.com/embed?listType=user_uploads&list=${encodeURIComponent(handleMatch[1])}`;
+  }
+  return null;
 }

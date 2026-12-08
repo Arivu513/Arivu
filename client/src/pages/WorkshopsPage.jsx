@@ -5,22 +5,12 @@ import Lightbox from '../components/Lightbox';
 import { getClassifiedEvents } from '../data/events';
 import { submitToServer } from '../data/apiSync';
 
-const PAST_EVENTS = [
-  { id: 1, category: 'community', src: '/assets/images/workshop-session.svg', alt: 'Community mental health circle in JP Nagar, Bengaluru', caption: 'Community Wellbeing Circle · JP Nagar, Bengaluru' },
-  { id: 2, category: 'schools', src: '/assets/images/school-program.svg', alt: 'Student resilience workshop at a Bengaluru school', caption: 'Student Resilience Workshop · Educational Institution Partner' },
-  { id: 3, category: 'corporate', src: '/assets/images/corporate-coaching.svg', alt: 'Corporate leadership and emotional intelligence session', caption: 'Leadership Wellbeing Offsite · Bengaluru Tech Team' },
-  { id: 4, category: 'community', src: '/assets/images/workshop-session.svg', alt: 'Mindful parenting interactive seminar', caption: 'Parenting & Connection Seminar · Weekend Workshop' },
-];
-
 export default function WorkshopsPage() {
   const [{ upcoming: upcomingEvents, autoMovedPast }] = useState(() => getClassifiedEvents());
-  const [filter, setFilter] = useState('all');
   const [lightboxItem, setLightboxItem] = useState(null);
   const [newsEmail, setNewsEmail] = useState('');
   const [newsError, setNewsError] = useState('');
   const [newsDone, setNewsDone] = useState(false);
-
-  const visibleEvents = filter === 'all' ? PAST_EVENTS : PAST_EVENTS.filter((e) => e.category === filter);
 
   const handleNewsSubmit = (e) => {
     e.preventDefault();
@@ -149,74 +139,40 @@ export default function WorkshopsPage() {
         </div>
       </section>
 
-      {/* 3. Auto-Moved Past Events (Shown automatically once an event's date passes) */}
-      {autoMovedPast.length > 0 && (
-        <section className="section bg-white">
-          <div className="container">
-            <div className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 32 }}>
-              <span className="eyebrow">Completed</span>
-              <h2>Past Events</h2>
-            </div>
-
-            <div className="grid grid-2">
-              {autoMovedPast.map((cs) => (
-                <article key={cs.id} className="card">
-                  <span className="tag">{cs.date} · {cs.audience}</span>
-                  <h3>{cs.name}</h3>
-                  <p>{cs.outcome}</p>
-                  <div className="grid grid-2" style={{ gap: 12, marginTop: 'auto' }}>
-                    {cs.photos.map((photo, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        className="gallery-item"
-                        onClick={() => setLightboxItem(photo)}
-                      >
-                        <img src={photo.src} alt={photo.alt} loading="lazy" style={{ height: 120 }} width="320" height="120" />
-                      </button>
-                    ))}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 4. Highlights Section (Kept Untouched) */}
+      {/* 3. Past Events (Auto-moved when event date passes — Image, Heading & Date only) */}
       <section className="section bg-cream">
         <div className="container">
-          <span className="eyebrow">Highlights</span>
-          <h2>Past Events &amp; Community Sessions</h2>
+          <div className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 32 }}>
+            <span className="eyebrow">Completed</span>
+            <h2>Past Events</h2>
+          </div>
 
-          <div className="filter-bar">
-            <div className="filter-pills" role="group" aria-label="Filter past events">
-              {[
-                { key: 'all', label: 'All' },
-                { key: 'community', label: 'Community' },
-                { key: 'schools', label: 'Schools' },
-                { key: 'corporate', label: 'Corporate' },
-              ].map((pill) => (
-                <button
-                  key={pill.key}
-                  type="button"
-                  className={`filter-pill${filter === pill.key ? ' active' : ''}`}
-                  onClick={() => setFilter(pill.key)}
-                >
-                  {pill.label}
-                </button>
-              ))}
+          {autoMovedPast.length > 0 ? (
+            <div className="grid grid-3">
+              {autoMovedPast.map((ev) => {
+                const imgSrc = ev.photos?.[0]?.src || '/assets/images/workshop-session.svg';
+                return (
+                  <button
+                    key={ev.id}
+                    type="button"
+                    className="gallery-item"
+                    style={{ textAlign: 'left', background: 'var(--color-white)', border: '1px solid var(--color-border)' }}
+                    onClick={() => setLightboxItem({ src: imgSrc, alt: ev.name, caption: `${ev.name} · ${ev.date}` })}
+                  >
+                    <img src={imgSrc} alt={ev.name} loading="lazy" width="640" height="400" />
+                    <div style={{ padding: 20 }}>
+                      <h3 style={{ fontSize: '1.12rem', marginBottom: 6, color: 'var(--color-charcoal)' }}>{ev.name}</h3>
+                      <p style={{ marginBottom: 0, fontSize: '0.9rem', color: 'var(--color-charcoal-muted)' }}>{ev.date}</p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
-          </div>
-
-          <div className="gallery-grid">
-            {visibleEvents.map((ev) => (
-              <button key={ev.id} type="button" className="gallery-item" onClick={() => setLightboxItem(ev)}>
-                <img src={ev.src} alt={ev.alt} loading="lazy" width="640" height="400" />
-                <div className="gallery-caption">{ev.caption}</div>
-              </button>
-            ))}
-          </div>
+          ) : (
+            <div className="card bg-white text-center" style={{ padding: '32px 24px' }}>
+              <p style={{ marginBottom: 0 }}>Completed workshops will appear here automatically once their scheduled date has passed.</p>
+            </div>
+          )}
         </div>
       </section>
 

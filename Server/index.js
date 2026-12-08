@@ -163,6 +163,7 @@ const GalleryItem = mongoose.model(
       title: String,
       caption: String,
       src: String,
+      images: [String],
       _order: Number,
     },
     opts
