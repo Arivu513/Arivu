@@ -7,7 +7,7 @@
     "dev": "npm --prefix client run dev",
     "build": "npm --prefix client run build",
     "preview": "npm --prefix client run preview",
-    "server": "npm --prefix server start",
-    "install:all": "npm --prefix client install && npm --prefix server install"
+    "server": "npm --prefix Server start",
+    "install:all": "npm --prefix client install && npm --prefix Server install"
   }
 }
