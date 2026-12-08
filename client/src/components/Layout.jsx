@@ -24,6 +24,7 @@ export default function Layout({ children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [mobileMediaOpen, setMobileMediaOpen] = useState(false);
+  const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
   const [cookieVisible, setCookieVisible] = useState(() => !localStorage.getItem('arivu_cookie_consent'));
 
   // Close mobile menu and handle hash scrolling on route changes
@@ -48,11 +49,21 @@ export default function Layout({ children }) {
     (p) => location.pathname === p || location.pathname.startsWith(`${p}/`)
   );
   const isMediaActive = isActive('/news-gallery') || isActive('/in-the-media');
+  const isAdminRoute = location.pathname === '/admin' || location.pathname.startsWith('/admin/');
 
   const handleCookie = (value) => {
     localStorage.setItem('arivu_cookie_consent', value);
     setCookieVisible(false);
   };
+
+  if (isAdminRoute) {
+    return (
+      <>
+        <a className="skip-link" href="#main-content">Skip to main content</a>
+        <main id="main-content">{children}</main>
+      </>
+    );
+  }
 
   return (
     <>
@@ -102,7 +113,21 @@ export default function Layout({ children }) {
                 </ul>
               </li>
               <li><Link to="/testimonials" className={`nav-link${isActive('/testimonials') ? ' active' : ''}`}>Testimonials</Link></li>
-              <li><Link to="/about" className={`nav-link${isActive('/about') ? ' active' : ''}`}>About Us</Link></li>
+              <li className="nav-item-dropdown">
+                <button
+                  type="button"
+                  className={`nav-link${isActive('/about') ? ' active' : ''}`}
+                  style={{ background: 'none', border: 'none', cursor: 'default', fontFamily: 'inherit' }}
+                  aria-haspopup="true"
+                >
+                  About Us <span aria-hidden="true">▾</span>
+                </button>
+                <ul className="dropdown-menu">
+                  <li><Link to="/about#our-story">Our Story</Link></li>
+                  <li><Link to="/about#our-approach">Our Approach</Link></li>
+                  <li><Link to="/about#our-board">Our Board</Link></li>
+                </ul>
+              </li>
               <li><Link to="/blog" className={`nav-link${isActive('/blog') ? ' active' : ''}`}>Blog</Link></li>
               <li style={{ marginLeft: 8 }}>
                 <Link to="/contact" className="btn btn-primary btn-sm" style={{ textDecoration: 'none' }}>
@@ -168,7 +193,24 @@ export default function Layout({ children }) {
               </ul>
             </li>
             <li><Link to="/testimonials" className={`nav-mobile-link${isActive('/testimonials') ? ' active' : ''}`}>Testimonials</Link></li>
-            <li><Link to="/about" className={`nav-mobile-link${isActive('/about') ? ' active' : ''}`}>About Us</Link></li>
+            <li>
+              <button
+                type="button"
+                className={`nav-mobile-link${isActive('/about') ? ' active' : ''}`}
+                style={{ width: '100%', fontFamily: 'inherit', cursor: 'pointer' }}
+                aria-expanded={mobileAboutOpen}
+                aria-controls="mobile-about-sub"
+                onClick={() => setMobileAboutOpen((prev) => !prev)}
+              >
+                <span>About Us</span>
+                <span aria-hidden="true">▾</span>
+              </button>
+              <ul id="mobile-about-sub" className={`nav-mobile-sub${mobileAboutOpen ? ' open' : ''}`}>
+                <li><Link to="/about#our-story">Our Story</Link></li>
+                <li><Link to="/about#our-approach">Our Approach</Link></li>
+                <li><Link to="/about#our-board">Our Board</Link></li>
+              </ul>
+            </li>
             <li><Link to="/blog" className={`nav-mobile-link${isActive('/blog') ? ' active' : ''}`}>Blog</Link></li>
             <li style={{ padding: '10px 16px' }}>
               <Link to="/contact" className="btn btn-primary btn-sm" style={{ width: '100%', justifyContent: 'center', textDecoration: 'none' }}>

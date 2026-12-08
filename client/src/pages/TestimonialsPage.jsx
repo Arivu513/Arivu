@@ -5,8 +5,13 @@ import { getTestimonials } from '../data/testimonials';
 
 export default function TestimonialsPage() {
   const [testimonials] = useState(() => getTestimonials());
-  const [filter, setFilter] = useState('all');
-  const visible = filter === 'all' ? testimonials : testimonials.filter((t) => t.category === filter);
+  const [showAll, setShowAll] = useState(false);
+  const [expandedIds, setExpandedIds] = useState({});
+  const visible = showAll ? testimonials : testimonials.slice(0, 9);
+
+  const toggleExpand = (id) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   return (
     <>
@@ -30,40 +35,48 @@ export default function TestimonialsPage() {
 
       <section className="section bg-white">
         <div className="container">
-          <div className="filter-bar">
-            <div className="filter-pills" role="group" aria-label="Filter testimonials by service">
-              {[
-                { key: 'all', label: 'All' },
-                { key: 'therapy', label: 'Therapy' },
-                { key: 'schools', label: 'Schools' },
-                { key: 'corporate', label: 'Corporate' },
-              ].map((pill) => (
-                <button
-                  key={pill.key}
-                  type="button"
-                  className={`filter-pill${filter === pill.key ? ' active' : ''}`}
-                  onClick={() => setFilter(pill.key)}
-                >
-                  {pill.label}
-                </button>
-              ))}
-            </div>
+          <div className="grid grid-3">
+            {visible.map((t) => {
+              const isOpen = Boolean(expandedIds[t.id]);
+              return (
+                <article key={t.id} className="testimonial-card">
+                  <div>
+                    <span className="tag">{t.tag}</span>
+                    <p
+                      className={`testimonial-quote${isOpen ? '' : ' testimonial-clamp-7'}`}
+                      style={{ marginBottom: 10 }}
+                    >
+                      {t.quote}
+                    </p>
+                    <button
+                      type="button"
+                      className="testimonial-readmore-btn"
+                      aria-expanded={isOpen}
+                      onClick={() => toggleExpand(t.id)}
+                    >
+                      {isOpen ? 'Show Less ↑' : 'Read More →'}
+                    </button>
+                  </div>
+                  <div>
+                    <div className="testimonial-author">{t.author}</div>
+                    <div className="testimonial-role">{t.role}</div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
 
-          <div className="grid grid-3">
-            {visible.map((t) => (
-              <article key={t.id} className="testimonial-card">
-                <div>
-                  <span className="tag">{t.tag}</span>
-                  <p className="testimonial-quote">{t.quote}</p>
-                </div>
-                <div>
-                  <div className="testimonial-author">{t.author}</div>
-                  <div className="testimonial-role">{t.role}</div>
-                </div>
-              </article>
-            ))}
-          </div>
+          {testimonials.length > 9 && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 24 }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setShowAll((prev) => !prev)}
+              >
+                {showAll ? 'Show Less' : 'Show More →'}
+              </button>
+            </div>
+          )}
 
           <div className="card card-gold" style={{ marginTop: 40, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 20 }}>
             <div style={{ flex: '1 1 460px' }}>

@@ -1,6 +1,13 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SeoHead from '../components/SeoHead';
+import {
+  ADMIN_UNAUTHORIZED_EVENT,
+  clearAdminSession,
+  getAdminExpiresAt,
+  getAdminToken,
+  setAdminSession,
+} from '../data/apiSync';
 import {
   formatReadableDate,
   getPastEvents,
@@ -24,7 +31,7 @@ import {
   saveNewsItems,
   saveVideos,
 } from '../data/newsGallery';
-import { BLOG_CATEGORIES, getBlogPosts, resetBlogPosts, saveBlogPosts } from '../data/blogs';
+import { getBlogPosts, resetBlogPosts, saveBlogPosts } from '../data/blogs';
 import {
   RESOURCE_AUDIENCES,
   RESOURCE_TYPES,
@@ -38,8 +45,6 @@ import {
   resetTestimonials,
   saveTestimonials,
 } from '../data/testimonials';
-
-const ADMIN_PASSCODE = 'arivu2026';
 
 const EMPTY_EVENT = {
   id: '',
@@ -104,6 +109,7 @@ const EMPTY_VIDEO = {
 const EMPTY_GALLERY = {
   id: '',
   album: GALLERY_ALBUMS[0],
+  layout: 'auto',
   title: '',
   caption: '',
   src: '',
@@ -113,8 +119,6 @@ const EMPTY_GALLERY = {
 const EMPTY_BLOG = {
   id: '',
   image: '/assets/images/workshop-session.svg',
-  category: BLOG_CATEGORIES[0],
-  readTime: '4 min read',
   heading: '',
   description: '',
   substackUrl: '',
@@ -146,9 +150,10 @@ const EMPTY_TESTIMONIAL = {
 };
 
 export default function AdminPage() {
-  const [authed, setAuthed] = useState(() => sessionStorage.getItem('arivu_admin_auth') === '1');
+  const [authed, setAuthed] = useState(() => Boolean(getAdminToken()));
   const [passInput, setPassInput] = useState('');
   const [authError, setAuthError] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
   const [activePageTab, setActivePageTab] = useState('workshops'); // 'workshops' | 'about'
 
   // Workshops & Events -> Upcoming state
@@ -156,77 +161,191 @@ export default function AdminPage() {
   const [form, setForm] = useState(EMPTY_EVENT);
   const [editingId, setEditingId] = useState(null);
   const [formError, setFormError] = useState('');
-  const [statusMsg, setStatusMsg] = useState('');
 
   // Workshops & Events -> Past Events & Mini Case Studies state
   const [pastEvents, setPastEvents] = useState(() => getPastEvents());
   const [pastForm, setPastForm] = useState(EMPTY_PAST_EVENT);
   const [editingPastId, setEditingPastId] = useState(null);
   const [pastError, setPastError] = useState('');
-  const [pastStatus, setPastStatus] = useState('');
 
   // About Us -> Our Experts state
   const [experts, setExperts] = useState(() => getTeamMembers());
   const [expertForm, setExpertForm] = useState(EMPTY_EXPERT);
   const [editingExpertId, setEditingExpertId] = useState(null);
   const [expertError, setExpertError] = useState('');
-  const [expertStatus, setExpertStatus] = useState('');
 
   // About Us -> Credentials & Affiliations (Logos) state
   const [credentials, setCredentials] = useState(() => getCredentials());
   const [credForm, setCredForm] = useState(EMPTY_CREDENTIAL);
   const [editingCredId, setEditingCredId] = useState(null);
   const [credError, setCredError] = useState('');
-  const [credStatus, setCredStatus] = useState('');
 
   // In News & Gallery -> News, Videos, Media Contact, Gallery state
   const [newsItems, setNewsItems] = useState(() => getNewsItems());
   const [newsForm, setNewsForm] = useState(EMPTY_NEWS);
   const [editingNewsId, setEditingNewsId] = useState(null);
   const [newsError, setNewsError] = useState('');
-  const [newsStatus, setNewsStatus] = useState('');
 
   const [videos, setVideos] = useState(() => getVideos());
   const [videoForm, setVideoForm] = useState(EMPTY_VIDEO);
   const [editingVideoId, setEditingVideoId] = useState(null);
   const [videoError, setVideoError] = useState('');
-  const [videoStatus, setVideoStatus] = useState('');
 
   const [galleryItems, setGalleryItems] = useState(() => getGalleryItems());
   const [galleryForm, setGalleryForm] = useState(EMPTY_GALLERY);
   const [editingGalleryId, setEditingGalleryId] = useState(null);
   const [galleryError, setGalleryError] = useState('');
-  const [galleryStatus, setGalleryStatus] = useState('');
 
   // Blog -> Substack-linked posts state
   const [blogPosts, setBlogPosts] = useState(() => getBlogPosts());
   const [blogForm, setBlogForm] = useState(EMPTY_BLOG);
   const [editingBlogId, setEditingBlogId] = useState(null);
   const [blogError, setBlogError] = useState('');
-  const [blogStatus, setBlogStatus] = useState('');
 
   // Resources state
   const [resources, setResources] = useState(() => getResources());
   const [resForm, setResForm] = useState(EMPTY_RESOURCE);
   const [editingResId, setEditingResId] = useState(null);
   const [resError, setResError] = useState('');
-  const [resStatus, setResStatus] = useState('');
 
   // Testimonials state
   const [testimonials, setTestimonials] = useState(() => getTestimonials());
   const [testForm, setTestForm] = useState(EMPTY_TESTIMONIAL);
   const [editingTestId, setEditingTestId] = useState(null);
   const [testError, setTestError] = useState('');
-  const [testStatus, setTestStatus] = useState('');
 
-  const handleLogin = (e) => {
+  // Shared drag-and-drop reorder state across all admin lists
+  const [dragState, setDragState] = useState({ listKey: null, fromIdx: null, overIdx: null });
+
+  const getDragProps = (listKey, idx, items, setItems, saveFn) => {
+    const isOver = dragState.listKey === listKey && dragState.overIdx === idx && dragState.fromIdx !== idx;
+    const isDragging = dragState.listKey === listKey && dragState.fromIdx === idx;
+    return {
+      draggable: true,
+      onDragStart: () => setDragState({ listKey, fromIdx: idx, overIdx: null }),
+      onDragOver: (e) => {
+        e.preventDefault();
+        if (dragState.listKey === listKey && dragState.overIdx !== idx) {
+          setDragState((prev) => ({ ...prev, overIdx: idx }));
+        }
+      },
+      onDrop: (e) => {
+        e.preventDefault();
+        if (dragState.listKey !== listKey || dragState.fromIdx === null || dragState.fromIdx === idx) {
+          setDragState({ listKey: null, fromIdx: null, overIdx: null });
+          return;
+        }
+        const next = [...items];
+        const [moved] = next.splice(dragState.fromIdx, 1);
+        next.splice(idx, 0, moved);
+        setItems(next);
+        saveFn(next);
+        setDragState({ listKey: null, fromIdx: null, overIdx: null });
+      },
+      onDragEnd: () => setDragState({ listKey: null, fromIdx: null, overIdx: null }),
+      style: {
+        cursor: 'grab',
+        opacity: isDragging ? 0.55 : 1,
+        borderColor: isOver ? 'var(--color-sage-700)' : undefined,
+        boxShadow: isOver ? '0 0 0 2px rgba(119, 68, 126, 0.25)' : undefined,
+      },
+    };
+  };
+
+  const handleLogout = useCallback((message = '') => {
+    const token = getAdminToken();
+    if (token) {
+      fetch('/api/admin/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+    }
+    clearAdminSession();
+    setAuthed(false);
+    setPassInput('');
+    setAuthError(message);
+  }, []);
+
+  useEffect(() => {
+    if (!authed) return undefined;
+
+    const token = getAdminToken();
+    const expiresAt = getAdminExpiresAt();
+    if (!token || !expiresAt) {
+      handleLogout('Session expired. Please sign in again.');
+      return undefined;
+    }
+
+    fetch('/api/admin/verify', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => {
+        if (res.status === 401) {
+          handleLogout('Session expired. Please sign in again.');
+        }
+      })
+      .catch(() => {});
+
+    const INACTIVITY_MS = 30 * 60 * 1000;
+    const remainingMs = Math.max(0, expiresAt - Date.now());
+    const expiryTimer = setTimeout(() => {
+      handleLogout('Session expired after 30 minutes. Please sign in again.');
+    }, remainingMs);
+
+    let inactivityTimer = setTimeout(() => {
+      handleLogout('Logged out due to 30 minutes of inactivity.');
+    }, INACTIVITY_MS);
+
+    const resetInactivity = () => {
+      clearTimeout(inactivityTimer);
+      inactivityTimer = setTimeout(() => {
+        handleLogout('Logged out due to 30 minutes of inactivity.');
+      }, INACTIVITY_MS);
+    };
+
+    const onUnauthorized = () => {
+      handleLogout('Session expired. Please sign in again.');
+    };
+
+    const activityEvents = ['mousemove', 'keydown', 'click', 'scroll'];
+    activityEvents.forEach((evt) => window.addEventListener(evt, resetInactivity, { passive: true }));
+    window.addEventListener(ADMIN_UNAUTHORIZED_EVENT, onUnauthorized);
+
+    return () => {
+      clearTimeout(expiryTimer);
+      clearTimeout(inactivityTimer);
+      activityEvents.forEach((evt) => window.removeEventListener(evt, resetInactivity));
+      window.removeEventListener(ADMIN_UNAUTHORIZED_EVENT, onUnauthorized);
+    };
+  }, [authed, handleLogout]);
+
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (passInput === ADMIN_PASSCODE) {
-      sessionStorage.setItem('arivu_admin_auth', '1');
-      setAuthed(true);
-      setAuthError('');
-    } else {
-      setAuthError('Incorrect passcode. Please try again.');
+    if (!passInput) {
+      setAuthError('Please enter your passcode.');
+      return;
+    }
+    setAuthLoading(true);
+    setAuthError('');
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode: passInput }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json?.ok && json.token) {
+        setAdminSession(json.token, json.expiresAt);
+        setAuthed(true);
+        setPassInput('');
+        setAuthError('');
+      } else {
+        setAuthError(json?.error || 'Incorrect passcode. Please try again.');
+      }
+    } catch {
+      setAuthError('Unable to reach authentication server.');
+    } finally {
+      setAuthLoading(false);
     }
   };
 
@@ -242,8 +361,8 @@ export default function AdminPage() {
   /* --- Upcoming Workshops & Events Handlers --- */
   const handleSaveEvent = (e) => {
     e.preventDefault();
-    if (!form.title.trim() || !form.eventDate.trim() || !form.time.trim() || !form.description.trim()) {
-      setFormError('Please fill in Title, Date, Time, and Description.');
+    if (!form.title.trim() || !form.eventDate.trim() || !form.time.trim()) {
+      setFormError('Please fill in Title, Date, and Time.');
       return;
     }
     if (form.mode === 'Offline' && !form.venue.trim()) {
@@ -264,7 +383,6 @@ export default function AdminPage() {
 
     setEvents(updated);
     saveUpcomingEvents(updated);
-    setStatusMsg(editingId ? 'Workshop updated and published.' : 'New workshop added and published.');
     setForm(EMPTY_EVENT);
     setEditingId(null);
   };
@@ -272,7 +390,6 @@ export default function AdminPage() {
   const handleEditEvent = (ev) => {
     setEditingId(ev.id);
     setForm({ ...EMPTY_EVENT, ...ev });
-    setStatusMsg('');
     setFormError('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -285,14 +402,12 @@ export default function AdminPage() {
       setEditingId(null);
       setForm(EMPTY_EVENT);
     }
-    setStatusMsg('Workshop removed.');
   };
 
   const handleResetEvents = () => {
     setEvents(resetUpcomingEvents());
     setForm(EMPTY_EVENT);
     setEditingId(null);
-    setStatusMsg('Restored default upcoming workshops.');
   };
 
   /* --- Past Events & Mini Case Studies Handlers --- */
@@ -323,7 +438,6 @@ export default function AdminPage() {
 
     setPastEvents(updated);
     savePastEvents(updated);
-    setPastStatus(editingPastId ? 'Past event updated.' : 'Past event added.');
     setPastForm(EMPTY_PAST_EVENT);
     setEditingPastId(null);
   };
@@ -339,7 +453,6 @@ export default function AdminPage() {
       photo1: cs.photos?.[0]?.src || '',
       photo2: cs.photos?.[1]?.src || '',
     });
-    setPastStatus('');
     setPastError('');
   };
 
@@ -351,33 +464,19 @@ export default function AdminPage() {
       setEditingPastId(null);
       setPastForm(EMPTY_PAST_EVENT);
     }
-    setPastStatus('Past event removed.');
   };
 
   const handleResetPast = () => {
     setPastEvents(resetPastEvents());
     setPastForm(EMPTY_PAST_EVENT);
     setEditingPastId(null);
-    setPastStatus('Restored default past case studies.');
   };
 
-  /* --- Our Experts Handlers --- */
-  const toggleExpertTag = (tag) => {
-    setExpertForm((prev) => {
-      const exists = prev.tags.includes(tag);
-      const nextTags = exists ? prev.tags.filter((t) => t !== tag) : [...prev.tags, tag];
-      return { ...prev, tags: nextTags };
-    });
-  };
-
+  /* --- Our Board Handlers --- */
   const handleSaveExpert = (e) => {
     e.preventDefault();
-    if (!expertForm.name.trim() || !expertForm.role.trim() || !expertForm.specialisations.trim() || !expertForm.bio.trim()) {
-      setExpertError('Please fill in Name, Role, Specialisations, and Bio.');
-      return;
-    }
-    if (expertForm.tags.length === 0) {
-      setExpertError('Please select at least one tag (Businesses or Individuals).');
+    if (!expertForm.name.trim() || !expertForm.role.trim() || !expertForm.specialisations.trim()) {
+      setExpertError('Please fill in Name, Role, and Specialisations.');
       return;
     }
 
@@ -388,7 +487,6 @@ export default function AdminPage() {
 
     setExperts(updated);
     saveTeamMembers(updated);
-    setExpertStatus(editingExpertId ? 'Expert profile updated.' : 'New expert added.');
     setExpertForm(EMPTY_EXPERT);
     setEditingExpertId(null);
   };
@@ -396,7 +494,6 @@ export default function AdminPage() {
   const handleEditExpert = (member) => {
     setEditingExpertId(member.id);
     setExpertForm({ ...EMPTY_EXPERT, ...member });
-    setExpertStatus('');
     setExpertError('');
   };
 
@@ -408,14 +505,12 @@ export default function AdminPage() {
       setEditingExpertId(null);
       setExpertForm(EMPTY_EXPERT);
     }
-    setExpertStatus('Expert removed.');
   };
 
   const handleResetExperts = () => {
     setExperts(resetTeamMembers());
     setExpertForm(EMPTY_EXPERT);
     setEditingExpertId(null);
-    setExpertStatus('Restored default team profiles.');
   };
 
   /* --- Credentials & Affiliations (Logos) Handlers --- */
@@ -432,7 +527,6 @@ export default function AdminPage() {
 
     setCredentials(updated);
     saveCredentials(updated);
-    setCredStatus(editingCredId ? 'Credential logo updated.' : 'New credential logo added.');
     setCredForm(EMPTY_CREDENTIAL);
     setEditingCredId(null);
   };
@@ -440,7 +534,6 @@ export default function AdminPage() {
   const handleEditCred = (item) => {
     setEditingCredId(item.id);
     setCredForm({ ...EMPTY_CREDENTIAL, ...item });
-    setCredStatus('');
     setCredError('');
   };
 
@@ -452,14 +545,12 @@ export default function AdminPage() {
       setEditingCredId(null);
       setCredForm(EMPTY_CREDENTIAL);
     }
-    setCredStatus('Credential logo removed.');
   };
 
   const handleResetCreds = () => {
     setCredentials(resetCredentials());
     setCredForm(EMPTY_CREDENTIAL);
     setEditingCredId(null);
-    setCredStatus('Restored default credential logos.');
   };
 
   /* --- In News & Gallery Handlers --- */
@@ -475,7 +566,6 @@ export default function AdminPage() {
       : [{ ...newsForm, id: `news-${Date.now()}` }, ...newsItems];
     setNewsItems(updated);
     saveNewsItems(updated);
-    setNewsStatus(editingNewsId ? 'News mention updated.' : 'News mention added.');
     setNewsForm(EMPTY_NEWS);
     setEditingNewsId(null);
   };
@@ -484,7 +574,6 @@ export default function AdminPage() {
     setEditingNewsId(item.id);
     setNewsForm({ ...EMPTY_NEWS, ...item });
     setNewsError('');
-    setNewsStatus('');
   };
 
   const handleDeleteNews = (id) => {
@@ -495,13 +584,12 @@ export default function AdminPage() {
       setEditingNewsId(null);
       setNewsForm(EMPTY_NEWS);
     }
-    setNewsStatus('News mention removed.');
   };
 
   const handleSaveVideo = (e) => {
     e.preventDefault();
-    if (!videoForm.title.trim() || !videoForm.description.trim() || !videoForm.url.trim()) {
-      setVideoError('Please fill in Title, Description, and YouTube URL.');
+    if (!videoForm.title.trim() || !videoForm.url.trim()) {
+      setVideoError('Please fill in Title and YouTube URL.');
       return;
     }
     setVideoError('');
@@ -510,7 +598,6 @@ export default function AdminPage() {
       : [...videos, { ...videoForm, id: `vid-${Date.now()}` }];
     setVideos(updated);
     saveVideos(updated);
-    setVideoStatus(editingVideoId ? 'Video updated.' : 'Video added.');
     setVideoForm(EMPTY_VIDEO);
     setEditingVideoId(null);
   };
@@ -519,7 +606,6 @@ export default function AdminPage() {
     setEditingVideoId(vid.id);
     setVideoForm({ ...EMPTY_VIDEO, ...vid });
     setVideoError('');
-    setVideoStatus('');
   };
 
   const handleDeleteVideo = (id) => {
@@ -530,7 +616,6 @@ export default function AdminPage() {
       setEditingVideoId(null);
       setVideoForm(EMPTY_VIDEO);
     }
-    setVideoStatus('Video removed.');
   };
 
   const [galleryUrlInput, setGalleryUrlInput] = useState('');
@@ -564,13 +649,33 @@ export default function AdminPage() {
     });
   };
 
+  const handleMoveGalleryImage = (idx, dir) => {
+    setGalleryForm((prev) => {
+      const list = [...(prev.images || [])];
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= list.length) return prev;
+      [list[idx], list[targetIdx]] = [list[targetIdx], list[idx]];
+      return { ...prev, images: list, src: list[0] || '' };
+    });
+  };
+
+  const getMosaicSlotLabel = (idx) => {
+    if (idx === 0) return '1 · Small (Under Text)';
+    if (idx === 1) return '2 · Small (Under Text)';
+    if (idx === 2) return '3 · Big Top';
+    if (idx === 3) return '4 · Big Bottom';
+    const extraIdx = (idx - 4) % 3;
+    if (extraIdx === 0) return `${idx + 1} · Big`;
+    return `${idx + 1} · Small`;
+  };
+
   const handleSaveGallery = (e) => {
     e.preventDefault();
     const images = (galleryForm.images && galleryForm.images.length > 0)
       ? galleryForm.images
       : (galleryForm.src?.trim() ? [galleryForm.src.trim()] : []);
-    if (!galleryForm.title.trim() || !galleryForm.caption.trim() || images.length === 0) {
-      setGalleryError('Please fill in Heading, Paragraph/Description, and at least 1 Image.');
+    if (!galleryForm.title.trim() || images.length === 0) {
+      setGalleryError('Please fill in Heading and at least 1 Image.');
       return;
     }
     setGalleryError('');
@@ -586,7 +691,6 @@ export default function AdminPage() {
       : [{ ...payload, id: `gal-${Date.now()}` }, ...galleryItems];
     setGalleryItems(updated);
     saveGalleryItems(updated);
-    setGalleryStatus(editingGalleryId ? 'Gallery album updated.' : 'Gallery album added.');
     setGalleryForm(EMPTY_GALLERY);
     setGalleryUrlInput('');
     setEditingGalleryId(null);
@@ -600,7 +704,6 @@ export default function AdminPage() {
     setGalleryForm({ ...EMPTY_GALLERY, ...item, images: imgs, src: imgs[0] || '' });
     setGalleryUrlInput('');
     setGalleryError('');
-    setGalleryStatus('');
   };
 
   const handleDeleteGallery = (id) => {
@@ -611,14 +714,13 @@ export default function AdminPage() {
       setEditingGalleryId(null);
       setGalleryForm(EMPTY_GALLERY);
     }
-    setGalleryStatus('Gallery photo removed.');
   };
 
   /* --- Blog (Substack) Handlers --- */
   const handleSaveBlog = (e) => {
     e.preventDefault();
-    if (!blogForm.heading.trim() || !blogForm.description.trim() || !blogForm.substackUrl.trim()) {
-      setBlogError('Please fill in Heading, Description, and Substack Link.');
+    if (!blogForm.heading.trim() || !blogForm.substackUrl.trim()) {
+      setBlogError('Please fill in Heading and Substack Link.');
       return;
     }
     setBlogError('');
@@ -627,7 +729,6 @@ export default function AdminPage() {
       : [{ ...blogForm, id: `blog-${Date.now()}` }, ...blogPosts];
     setBlogPosts(updated);
     saveBlogPosts(updated);
-    setBlogStatus(editingBlogId ? 'Blog post updated.' : 'Blog post added.');
     setBlogForm(EMPTY_BLOG);
     setEditingBlogId(null);
   };
@@ -636,7 +737,6 @@ export default function AdminPage() {
     setEditingBlogId(post.id);
     setBlogForm({ ...EMPTY_BLOG, ...post });
     setBlogError('');
-    setBlogStatus('');
   };
 
   const handleDeleteBlog = (id) => {
@@ -647,7 +747,6 @@ export default function AdminPage() {
       setEditingBlogId(null);
       setBlogForm(EMPTY_BLOG);
     }
-    setBlogStatus('Blog post removed.');
   };
 
   /* --- Resources Handlers --- */
@@ -661,17 +760,12 @@ export default function AdminPage() {
       setResError('Please enter the Quote text.');
       return;
     }
-    if (resForm.type !== 'Sayings & Reflections' && !resForm.desc.trim()) {
-      setResError('Please enter a short description.');
-      return;
-    }
     setResError('');
     const updated = editingResId
       ? resources.map((r) => (r.id === editingResId ? { ...resForm, id: editingResId } : r))
       : [{ ...resForm, id: `res-${Date.now()}` }, ...resources];
     setResources(updated);
     saveResources(updated);
-    setResStatus(editingResId ? 'Resource updated.' : 'Resource added.');
     setResForm(EMPTY_RESOURCE);
     setEditingResId(null);
   };
@@ -680,7 +774,6 @@ export default function AdminPage() {
     setEditingResId(item.id);
     setResForm({ ...EMPTY_RESOURCE, ...item });
     setResError('');
-    setResStatus('');
   };
 
   const handleDeleteResource = (id) => {
@@ -691,7 +784,6 @@ export default function AdminPage() {
       setEditingResId(null);
       setResForm(EMPTY_RESOURCE);
     }
-    setResStatus('Resource removed.');
   };
 
   /* --- Testimonials Handlers --- */
@@ -715,7 +807,6 @@ export default function AdminPage() {
       : [{ ...payload, id: `test-${Date.now()}` }, ...testimonials];
     setTestimonials(updated);
     saveTestimonials(updated);
-    setTestStatus(editingTestId ? 'Testimonial updated.' : 'New testimonial added.');
     setTestForm(EMPTY_TESTIMONIAL);
     setEditingTestId(null);
   };
@@ -724,7 +815,6 @@ export default function AdminPage() {
     setEditingTestId(item.id);
     setTestForm({ ...EMPTY_TESTIMONIAL, ...item });
     setTestError('');
-    setTestStatus('');
   };
 
   const handleDeleteTestimonial = (id) => {
@@ -735,14 +825,12 @@ export default function AdminPage() {
       setEditingTestId(null);
       setTestForm(EMPTY_TESTIMONIAL);
     }
-    setTestStatus('Testimonial removed.');
   };
 
   const handleResetTestimonials = () => {
     setTestimonials(resetTestimonials());
     setTestForm(EMPTY_TESTIMONIAL);
     setEditingTestId(null);
-    setTestStatus('Restored default testimonials.');
   };
 
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -762,25 +850,27 @@ export default function AdminPage() {
               <Link to="/">Home</Link> <span aria-hidden="true">/</span> <span aria-current="page">Admin Panel</span>
             </nav>
             <h1>Arivu Content Admin</h1>
-            <p style={{ marginBottom: 0 }}>Content entries organised by page.</p>
+            <p style={{ marginBottom: 0 }}>Manage page content.</p>
           </div>
-          <div className="btn-group">
-            <Link to="/workshops-events" className="btn btn-secondary btn-sm">Workshops &amp; Events →</Link>
-            <Link to="/about" className="btn btn-secondary btn-sm">About Us →</Link>
-            <Link to="/news-gallery" className="btn btn-secondary btn-sm">In News &amp; Gallery →</Link>
-            <Link to="/blog" className="btn btn-secondary btn-sm">Blog →</Link>
-            <Link to="/resources" className="btn btn-secondary btn-sm">Resources →</Link>
-          </div>
+          {authed && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => handleLogout('')}
+            >
+              Logout
+            </button>
+          )}
         </div>
       </section>
 
       <section className="section bg-white">
-        <div className="container">
+        <div className={authed ? 'container admin-container-full' : 'container'}>
           {!authed ? (
             <div className="max-w-narrow">
               <div className="form-card">
                 <h2>Admin Sign In</h2>
-                <p>Enter your admin passcode to manage site content. (Default demo passcode: <code>arivu2026</code>)</p>
+                <p>Enter your admin passcode to manage site content.</p>
                 <form onSubmit={handleLogin} className="form-grid">
                   <div className="form-group">
                     <label className="form-label" htmlFor="admin-pass">Passcode</label>
@@ -791,72 +881,77 @@ export default function AdminPage() {
                       value={passInput}
                       onChange={(e) => setPassInput(e.target.value)}
                       placeholder="Enter passcode"
+                      autoComplete="current-password"
                     />
                     {authError && <span className="form-error visible">{authError}</span>}
                   </div>
-                  <button type="submit" className="btn btn-primary" style={{ justifySelf: 'start' }}>Sign In</button>
+                  <button type="submit" className="btn btn-primary" style={{ justifySelf: 'start' }} disabled={authLoading}>
+                    {authLoading ? 'Signing In...' : 'Sign In'}
+                  </button>
                 </form>
               </div>
             </div>
           ) : (
-            <>
-              {/* Page-Level Tabs */}
-              <div className="filter-pills" style={{ marginBottom: 32, paddingBottom: 16, borderBottom: '1px solid var(--color-border)' }} role="tablist" aria-label="Admin pages">
+            <div className="admin-layout">
+              {/* Sticky Left Sidebar Navigation */}
+              <aside className="admin-sidebar" role="tablist" aria-label="Admin pages">
                 <button
                   type="button"
                   role="tab"
                   aria-selected={activePageTab === 'workshops'}
-                  className={`filter-pill${activePageTab === 'workshops' ? ' active' : ''}`}
+                  className={`admin-nav-btn${activePageTab === 'workshops' ? ' active' : ''}`}
                   onClick={() => setActivePageTab('workshops')}
                 >
-                  Page: Workshops &amp; Events (Upcoming &amp; Past)
+                  Workshops &amp; Events
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={activePageTab === 'about'}
-                  className={`filter-pill${activePageTab === 'about' ? ' active' : ''}`}
+                  className={`admin-nav-btn${activePageTab === 'about' ? ' active' : ''}`}
                   onClick={() => setActivePageTab('about')}
                 >
-                  Page: About Us (Experts &amp; Credentials)
+                  About Us
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={activePageTab === 'news'}
-                  className={`filter-pill${activePageTab === 'news' ? ' active' : ''}`}
+                  className={`admin-nav-btn${activePageTab === 'news' ? ' active' : ''}`}
                   onClick={() => setActivePageTab('news')}
                 >
-                  Page: In News &amp; Gallery
+                  In News &amp; Gallery
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={activePageTab === 'blog'}
-                  className={`filter-pill${activePageTab === 'blog' ? ' active' : ''}`}
+                  className={`admin-nav-btn${activePageTab === 'blog' ? ' active' : ''}`}
                   onClick={() => setActivePageTab('blog')}
                 >
-                  Page: Blog ({blogPosts.length})
+                  Blog
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={activePageTab === 'resources'}
-                  className={`filter-pill${activePageTab === 'resources' ? ' active' : ''}`}
+                  className={`admin-nav-btn${activePageTab === 'resources' ? ' active' : ''}`}
                   onClick={() => setActivePageTab('resources')}
                 >
-                  Page: Resources ({resources.length})
+                  Resources
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={activePageTab === 'testimonials'}
-                  className={`filter-pill${activePageTab === 'testimonials' ? ' active' : ''}`}
+                  className={`admin-nav-btn${activePageTab === 'testimonials' ? ' active' : ''}`}
                   onClick={() => setActivePageTab('testimonials')}
                 >
-                  Page: Testimonials ({testimonials.length})
+                  Testimonials
                 </button>
-              </div>
+              </aside>
+
+              <div className="admin-content">
 
               {activePageTab === 'workshops' && (
                 /* ==================== PAGE 1: WORKSHOPS & EVENTS (UNIFIED SECTION) ==================== */
@@ -938,11 +1033,10 @@ export default function AdminPage() {
                             </div>
                           </div>
                           <div className="form-group">
-                            <label className="form-label" htmlFor="ev-desc">Short 2-Line Description *</label>
+                            <label className="form-label" htmlFor="ev-desc">Short 2-Line Description (Optional)</label>
                             <textarea id="ev-desc" rows="3" className="form-control" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
                           </div>
                           {formError && <span className="form-error visible">{formError}</span>}
-                          {statusMsg && <div className="form-success visible" role="status">{statusMsg}</div>}
                           <div className="btn-group">
                             <button type="submit" className="btn btn-primary">{editingId ? 'Save Changes' : 'Add Workshop'}</button>
                             {editingId && (
@@ -958,10 +1052,11 @@ export default function AdminPage() {
                           <button type="button" className="btn btn-secondary btn-sm" onClick={handleResetEvents}>Reset Defaults</button>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                          {events.map((ev) => {
+                          {events.map((ev, idx) => {
                             const isPast = ev.eventDate && ev.eventDate < todayIso;
+                            const drag = getDragProps('events', idx, events, setEvents, saveUpcomingEvents);
                             return (
-                              <article key={ev.id} className="card" style={{ padding: 18 }}>
+                              <article key={ev.id} className="card" {...drag} style={{ padding: 18, ...drag.style }}>
                                 <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', flexWrap: 'wrap' }}>
                                   <img src={ev.image} alt={ev.title} style={{ width: 92, height: 68, borderRadius: 'var(--radius-sm)', objectFit: 'cover', flexShrink: 0 }} />
                                   <div style={{ flex: '1 1 200px' }}>
@@ -994,17 +1089,17 @@ export default function AdminPage() {
               {activePageTab === 'about' && (
                 /* ==================== PAGE 2: ABOUT US (2 SEPARATE SECTIONS) ==================== */
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 56 }}>
-                  {/* About Us Section A: Our Experts */}
+                  {/* About Us Section A: Our Board */}
                   <div>
                     <div style={{ marginBottom: 24, paddingBottom: 12, borderBottom: '1px solid var(--color-border)' }}>
                       <span className="eyebrow">About Us · Section 1</span>
-                      <h2 style={{ marginBottom: 4 }}>Our Experts / Team</h2>
-                      <p style={{ marginBottom: 0 }}>Displayed in a 2-column grid on the About Us page (and previewed on Home).</p>
+                      <h2 style={{ marginBottom: 4 }}>Our Board</h2>
+                      <p style={{ marginBottom: 0 }}>Displayed in a 2-column grid on the About Us page.</p>
                     </div>
 
                     <div className="grid grid-2" style={{ alignItems: 'start', gap: 32 }}>
                       <div className="form-card">
-                        <h3>{editingExpertId ? 'Edit Expert Profile' : 'Add New Expert'}</h3>
+                        <h3>{editingExpertId ? 'Edit Board Member' : 'Add Board Member'}</h3>
                         <form onSubmit={handleSaveExpert} className="form-grid" noValidate>
                           <div className="form-grid form-grid-2">
                             <div className="form-group">
@@ -1034,24 +1129,12 @@ export default function AdminPage() {
                             <input id="exp-lang" type="text" className="form-control" value={expertForm.languages} onChange={(e) => setExpertForm({ ...expertForm, languages: e.target.value })} />
                           </div>
                           <div className="form-group">
-                            <span className="form-label">Tags *</span>
-                            <div style={{ display: 'flex', gap: 18, marginTop: 4 }}>
-                              {['Individuals', 'Businesses'].map((tag) => (
-                                <label key={tag} className="form-checkbox">
-                                  <input type="checkbox" checked={expertForm.tags.includes(tag)} onChange={() => toggleExpertTag(tag)} />
-                                  <span>{tag}</span>
-                                </label>
-                              ))}
-                            </div>
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" htmlFor="exp-bio">Short Bio (60–80 words) *</label>
+                            <label className="form-label" htmlFor="exp-bio">Short Bio (Optional)</label>
                             <textarea id="exp-bio" rows="4" className="form-control" value={expertForm.bio} onChange={(e) => setExpertForm({ ...expertForm, bio: e.target.value })} />
                           </div>
                           {expertError && <span className="form-error visible">{expertError}</span>}
-                          {expertStatus && <div className="form-success visible" role="status">{expertStatus}</div>}
                           <div className="btn-group">
-                            <button type="submit" className="btn btn-primary">{editingExpertId ? 'Save Expert' : 'Add Expert'}</button>
+                            <button type="submit" className="btn btn-primary">{editingExpertId ? 'Save Member' : 'Add Member'}</button>
                             {editingExpertId && (
                               <button type="button" className="btn btn-secondary" onClick={() => { setEditingExpertId(null); setExpertForm(EMPTY_EXPERT); }}>Cancel Edit</button>
                             )}
@@ -1061,18 +1144,17 @@ export default function AdminPage() {
 
                       <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-                          <h3 style={{ margin: 0 }}>Published Experts ({experts.length})</h3>
+                          <h3 style={{ margin: 0 }}>Published Board ({experts.length})</h3>
                           <button type="button" className="btn btn-secondary btn-sm" onClick={handleResetExperts}>Reset Defaults</button>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                          {experts.map((m) => (
-                            <article key={m.id} className="card" style={{ padding: 18 }}>
+                          {experts.map((m, idx) => {
+                            const drag = getDragProps('experts', idx, experts, setExperts, saveTeamMembers);
+                            return (
+                            <article key={m.id} className="card" {...drag} style={{ padding: 18, ...drag.style }}>
                               <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', flexWrap: 'wrap' }}>
                                 <img src={m.photo} alt={m.name} style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
                                 <div style={{ flex: '1 1 200px' }}>
-                                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
-                                    {m.tags.map((t) => <span key={t} className="tag" style={{ marginBottom: 0 }}>{t}</span>)}
-                                  </div>
                                   <h4 style={{ marginBottom: 2 }}>{m.name}</h4>
                                   <p style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--color-sage-700)', marginBottom: 8 }}>{m.role}</p>
                                   <div className="btn-group">
@@ -1081,8 +1163,9 @@ export default function AdminPage() {
                                   </div>
                                 </div>
                               </div>
-                            </article>
-                          ))}
+                              </article>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>
@@ -1115,7 +1198,6 @@ export default function AdminPage() {
                             </div>
                           )}
                           {credError && <span className="form-error visible">{credError}</span>}
-                          {credStatus && <div className="form-success visible" role="status">{credStatus}</div>}
                           <div className="btn-group">
                             <button type="submit" className="btn btn-primary">{editingCredId ? 'Save Logo' : 'Add Logo'}</button>
                             {editingCredId && (
@@ -1131,8 +1213,10 @@ export default function AdminPage() {
                           <button type="button" className="btn btn-secondary btn-sm" onClick={handleResetCreds}>Reset Defaults</button>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                          {credentials.map((item) => (
-                            <article key={item.id} className="card" style={{ padding: 16 }}>
+                          {credentials.map((item, idx) => {
+                            const drag = getDragProps('credentials', idx, credentials, setCredentials, saveCredentials);
+                            return (
+                            <article key={item.id} className="card" {...drag} style={{ padding: 16, ...drag.style }}>
                               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                                   <div style={{ width: 96, height: 52, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--color-cream)', borderRadius: 'var(--radius-sm)', padding: 6, border: '1px solid var(--color-border)' }}>
@@ -1145,8 +1229,9 @@ export default function AdminPage() {
                                   <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleDeleteCred(item.id)}>Delete</button>
                                 </div>
                               </div>
-                            </article>
-                          ))}
+                              </article>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>
@@ -1191,7 +1276,6 @@ export default function AdminPage() {
                             <input type="file" accept="image/*" onChange={(e) => readFileAsDataUrl(e.target.files?.[0], (url) => setNewsForm((p) => ({ ...p, thumbnail: url })))} style={{ marginTop: 6, fontSize: '0.88rem' }} />
                           </div>
                           {newsError && <span className="form-error visible">{newsError}</span>}
-                          {newsStatus && <div className="form-success visible" role="status">{newsStatus}</div>}
                           <div className="btn-group">
                             <button type="submit" className="btn btn-primary">{editingNewsId ? 'Save Mention' : 'Add Mention'}</button>
                             {editingNewsId && <button type="button" className="btn btn-secondary" onClick={() => { setEditingNewsId(null); setNewsForm(EMPTY_NEWS); }}>Cancel</button>}
@@ -1204,16 +1288,19 @@ export default function AdminPage() {
                           <button type="button" className="btn btn-secondary btn-sm" onClick={() => setNewsItems(resetNewsItems())}>Reset Defaults</button>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                          {newsItems.map((n) => (
-                            <article key={n.id} className="card" style={{ padding: 16 }}>
+                          {newsItems.map((n, idx) => {
+                            const drag = getDragProps('news', idx, newsItems, setNewsItems, saveNewsItems);
+                            return (
+                            <article key={n.id} className="card" {...drag} style={{ padding: 16, ...drag.style }}>
                               <span className="tag" style={{ marginBottom: 6 }}>{n.outlet} · {n.date}</span>
                               <h4 style={{ marginBottom: 8 }}>{n.headline}</h4>
                               <div className="btn-group">
                                 <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleEditNews(n)}>Edit</button>
                                 <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleDeleteNews(n.id)}>Delete</button>
                               </div>
-                            </article>
-                          ))}
+                              </article>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>
@@ -1234,7 +1321,7 @@ export default function AdminPage() {
                             <input id="vid-title" type="text" className="form-control" value={videoForm.title} onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })} />
                           </div>
                           <div className="form-group">
-                            <label className="form-label" htmlFor="vid-desc">One-Line Description *</label>
+                            <label className="form-label" htmlFor="vid-desc">One-Line Description (Optional)</label>
                             <input id="vid-desc" type="text" className="form-control" value={videoForm.description} onChange={(e) => setVideoForm({ ...videoForm, description: e.target.value })} />
                           </div>
                           <div className="form-group">
@@ -1242,7 +1329,6 @@ export default function AdminPage() {
                             <input id="vid-url" type="url" className="form-control" value={videoForm.url} onChange={(e) => setVideoForm({ ...videoForm, url: e.target.value })} placeholder="https://www.youtube.com/watch?v=..." />
                           </div>
                           {videoError && <span className="form-error visible">{videoError}</span>}
-                          {videoStatus && <div className="form-success visible" role="status">{videoStatus}</div>}
                           <div className="btn-group">
                             <button type="submit" className="btn btn-primary">{editingVideoId ? 'Save Video' : 'Add Video'}</button>
                             {editingVideoId && <button type="button" className="btn btn-secondary" onClick={() => { setEditingVideoId(null); setVideoForm(EMPTY_VIDEO); }}>Cancel</button>}
@@ -1255,16 +1341,19 @@ export default function AdminPage() {
                           <button type="button" className="btn btn-secondary btn-sm" onClick={() => setVideos(resetVideos())}>Reset Defaults</button>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                          {videos.map((v) => (
-                            <article key={v.id} className="card" style={{ padding: 16 }}>
+                          {videos.map((v, idx) => {
+                            const drag = getDragProps('videos', idx, videos, setVideos, saveVideos);
+                            return (
+                            <article key={v.id} className="card" {...drag} style={{ padding: 16, ...drag.style }}>
                               <h4 style={{ marginBottom: 4 }}>{v.title}</h4>
                               <p style={{ fontSize: '0.86rem', marginBottom: 8 }}>{v.description}</p>
                               <div className="btn-group">
                                 <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleEditVideo(v)}>Edit</button>
                                 <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleDeleteVideo(v.id)}>Delete</button>
                               </div>
-                            </article>
-                          ))}
+                              </article>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>
@@ -1283,18 +1372,28 @@ export default function AdminPage() {
                       <div className="form-card">
                         <h3>{editingGalleryId ? 'Edit Gallery Entry' : 'Add Gallery Entry'}</h3>
                         <form onSubmit={handleSaveGallery} className="form-grid" noValidate>
-                          <div className="form-group">
-                            <label className="form-label" htmlFor="gal-album">Album *</label>
-                            <select id="gal-album" className="form-control" value={galleryForm.album} onChange={(e) => setGalleryForm({ ...galleryForm, album: e.target.value })}>
-                              {GALLERY_ALBUMS.map((alb) => <option key={alb} value={alb}>{alb}</option>)}
-                            </select>
+                          <div className="form-grid form-grid-2">
+                            <div className="form-group">
+                              <label className="form-label" htmlFor="gal-album">Album *</label>
+                              <select id="gal-album" className="form-control" value={galleryForm.album} onChange={(e) => setGalleryForm({ ...galleryForm, album: e.target.value })}>
+                                {GALLERY_ALBUMS.map((alb) => <option key={alb} value={alb}>{alb}</option>)}
+                              </select>
+                            </div>
+                            <div className="form-group">
+                              <label className="form-label" htmlFor="gal-layout">Mosaic Position</label>
+                              <select id="gal-layout" className="form-control" value={galleryForm.layout || 'auto'} onChange={(e) => setGalleryForm({ ...galleryForm, layout: e.target.value })}>
+                                <option value="auto">Auto (Alternating Left / Right)</option>
+                                <option value="left">Heading Left · Big Images Right</option>
+                                <option value="right">Heading Right · Big Images Left</option>
+                              </select>
+                            </div>
                           </div>
                           <div className="form-group">
                             <label className="form-label" htmlFor="gal-title">Heading *</label>
                             <input id="gal-title" type="text" className="form-control" value={galleryForm.title} onChange={(e) => setGalleryForm({ ...galleryForm, title: e.target.value })} placeholder="e.g., Karnataka Spastics Society Summer Camp" />
                           </div>
                           <div className="form-group">
-                            <label className="form-label" htmlFor="gal-cap">Paragraph / Description *</label>
+                            <label className="form-label" htmlFor="gal-cap">Paragraph / Description (Optional)</label>
                             <textarea id="gal-cap" rows="3" className="form-control" value={galleryForm.caption} onChange={(e) => setGalleryForm({ ...galleryForm, caption: e.target.value })} placeholder="Short paragraph naming the client/venue, date, and highlights..." />
                           </div>
                           <div className="form-group">
@@ -1320,14 +1419,65 @@ export default function AdminPage() {
                               </button>
                             </div>
                             {galleryForm.images?.length > 0 && (
-                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 12 }}>
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 12 }}>
                                 {galleryForm.images.map((imgUrl, idx) => (
-                                  <div key={idx} style={{ position: 'relative', width: 76, height: 60 }}>
+                                  <div
+                                    key={idx}
+                                    style={{
+                                      position: 'relative',
+                                      width: 118,
+                                      background: 'var(--color-cream)',
+                                      border: '1px solid var(--color-border)',
+                                      borderRadius: 'var(--radius-sm)',
+                                      padding: 6,
+                                    }}
+                                  >
                                     <img
                                       src={imgUrl}
                                       alt={`Preview ${idx + 1}`}
-                                      style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border)' }}
+                                      style={{ width: '100%', height: 68, objectFit: 'cover', borderRadius: 4, marginBottom: 4 }}
                                     />
+                                    <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--color-sage-800)', marginBottom: 4, textAlign: 'center' }}>
+                                      {getMosaicSlotLabel(idx)}
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 4 }}>
+                                      <button
+                                        type="button"
+                                        aria-label="Move image earlier"
+                                        disabled={idx === 0}
+                                        onClick={() => handleMoveGalleryImage(idx, -1)}
+                                        style={{
+                                          flex: 1,
+                                          border: '1px solid var(--color-border)',
+                                          background: '#fff',
+                                          borderRadius: 4,
+                                          padding: '2px 0',
+                                          fontSize: '0.75rem',
+                                          cursor: idx === 0 ? 'not-allowed' : 'pointer',
+                                          opacity: idx === 0 ? 0.4 : 1,
+                                        }}
+                                      >
+                                        ←
+                                      </button>
+                                      <button
+                                        type="button"
+                                        aria-label="Move image later"
+                                        disabled={idx === galleryForm.images.length - 1}
+                                        onClick={() => handleMoveGalleryImage(idx, 1)}
+                                        style={{
+                                          flex: 1,
+                                          border: '1px solid var(--color-border)',
+                                          background: '#fff',
+                                          borderRadius: 4,
+                                          padding: '2px 0',
+                                          fontSize: '0.75rem',
+                                          cursor: idx === galleryForm.images.length - 1 ? 'not-allowed' : 'pointer',
+                                          opacity: idx === galleryForm.images.length - 1 ? 0.4 : 1,
+                                        }}
+                                      >
+                                        →
+                                      </button>
+                                    </div>
                                     <button
                                       type="button"
                                       aria-label="Remove image"
@@ -1355,7 +1505,6 @@ export default function AdminPage() {
                             )}
                           </div>
                           {galleryError && <span className="form-error visible">{galleryError}</span>}
-                          {galleryStatus && <div className="form-success visible" role="status">{galleryStatus}</div>}
                           <div className="btn-group">
                             <button type="submit" className="btn btn-primary">{editingGalleryId ? 'Save Gallery Entry' : 'Add Gallery Entry'}</button>
                             {editingGalleryId && <button type="button" className="btn btn-secondary" onClick={() => { setEditingGalleryId(null); setGalleryForm(EMPTY_GALLERY); setGalleryUrlInput(''); }}>Cancel</button>}
@@ -1368,10 +1517,11 @@ export default function AdminPage() {
                           <button type="button" className="btn btn-secondary btn-sm" onClick={() => setGalleryItems(resetGalleryItems())}>Reset Defaults</button>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                          {galleryItems.map((g) => {
+                          {galleryItems.map((g, idx) => {
                             const imgs = Array.isArray(g.images) && g.images.length > 0 ? g.images : (g.src ? [g.src] : []);
+                            const drag = getDragProps('gallery', idx, galleryItems, setGalleryItems, saveGalleryItems);
                             return (
-                              <article key={g.id} className="card" style={{ padding: 16 }}>
+                              <article key={g.id} className="card" {...drag} style={{ padding: 16, ...drag.style }}>
                                 <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
                                   <img src={imgs[0]} alt={g.title} style={{ width: 88, height: 64, borderRadius: 'var(--radius-sm)', objectFit: 'cover', flexShrink: 0 }} />
                                   <div style={{ flex: '1 1 180px' }}>
@@ -1413,25 +1563,13 @@ export default function AdminPage() {
                           <label className="form-label" htmlFor="blog-heading">Heading *</label>
                           <input id="blog-heading" type="text" className="form-control" value={blogForm.heading} onChange={(e) => setBlogForm({ ...blogForm, heading: e.target.value })} placeholder="e.g., What It Means to See, Feel, and Shine" />
                         </div>
-                        <div className="form-grid form-grid-2">
-                          <div className="form-group">
-                            <label className="form-label" htmlFor="blog-cat">Category</label>
-                            <select id="blog-cat" className="form-control" value={blogForm.category} onChange={(e) => setBlogForm({ ...blogForm, category: e.target.value })}>
-                              {BLOG_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                            </select>
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" htmlFor="blog-read">Read Time</label>
-                            <input id="blog-read" type="text" className="form-control" value={blogForm.readTime} onChange={(e) => setBlogForm({ ...blogForm, readTime: e.target.value })} placeholder="e.g., 4 min read" />
-                          </div>
-                        </div>
                         <div className="form-group">
                           <label className="form-label" htmlFor="blog-img">Image (URL or Upload)</label>
                           <input id="blog-img" type="text" className="form-control" value={blogForm.image} onChange={(e) => setBlogForm({ ...blogForm, image: e.target.value })} />
                           <input type="file" accept="image/*" onChange={(e) => readFileAsDataUrl(e.target.files?.[0], (url) => setBlogForm((p) => ({ ...p, image: url })))} style={{ marginTop: 6, fontSize: '0.88rem' }} />
                         </div>
                         <div className="form-group">
-                          <label className="form-label" htmlFor="blog-desc">Description *</label>
+                          <label className="form-label" htmlFor="blog-desc">Description (Optional)</label>
                           <textarea id="blog-desc" rows="3" className="form-control" value={blogForm.description} onChange={(e) => setBlogForm({ ...blogForm, description: e.target.value })} placeholder="Short summary shown on the blog card..." />
                         </div>
                         <div className="form-group">
@@ -1439,7 +1577,6 @@ export default function AdminPage() {
                           <input id="blog-url" type="url" className="form-control" value={blogForm.substackUrl} onChange={(e) => setBlogForm({ ...blogForm, substackUrl: e.target.value })} placeholder="https://arivu.substack.com/p/..." />
                         </div>
                         {blogError && <span className="form-error visible">{blogError}</span>}
-                        {blogStatus && <div className="form-success visible" role="status">{blogStatus}</div>}
                         <div className="btn-group">
                           <button type="submit" className="btn btn-primary">{editingBlogId ? 'Save Blog Post' : 'Add Blog Post'}</button>
                           {editingBlogId && <button type="button" className="btn btn-secondary" onClick={() => { setEditingBlogId(null); setBlogForm(EMPTY_BLOG); }}>Cancel</button>}
@@ -1453,12 +1590,13 @@ export default function AdminPage() {
                         <button type="button" className="btn btn-secondary btn-sm" onClick={() => setBlogPosts(resetBlogPosts())}>Reset Defaults</button>
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                        {blogPosts.map((b) => (
-                          <article key={b.id} className="card" style={{ padding: 16 }}>
+                        {blogPosts.map((b, idx) => {
+                          const drag = getDragProps('blog', idx, blogPosts, setBlogPosts, saveBlogPosts);
+                          return (
+                          <article key={b.id} className="card" {...drag} style={{ padding: 16, ...drag.style }}>
                             <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', flexWrap: 'wrap' }}>
                               <img src={b.image} alt={b.heading} style={{ width: 92, height: 68, borderRadius: 'var(--radius-sm)', objectFit: 'cover', flexShrink: 0 }} />
                               <div style={{ flex: '1 1 200px' }}>
-                                <span className="tag" style={{ marginBottom: 4 }}>{b.category} · {b.readTime}</span>
                                 <h4 style={{ marginBottom: 4 }}>{b.heading}</h4>
                                 <p style={{ fontSize: '0.84rem', marginBottom: 8, wordBreak: 'break-all' }}>{b.substackUrl}</p>
                                 <div className="btn-group">
@@ -1468,7 +1606,8 @@ export default function AdminPage() {
                               </div>
                             </div>
                           </article>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
                   </div>
@@ -1534,7 +1673,7 @@ export default function AdminPage() {
                           </>
                         ) : (
                           <div className="form-group">
-                            <label className="form-label" htmlFor="res-desc">Description *</label>
+                            <label className="form-label" htmlFor="res-desc">Description (Optional)</label>
                             <textarea id="res-desc" rows="3" className="form-control" value={resForm.desc} onChange={(e) => setResForm({ ...resForm, desc: e.target.value })} />
                           </div>
                         )}
@@ -1564,7 +1703,6 @@ export default function AdminPage() {
                         )}
 
                         {resError && <span className="form-error visible">{resError}</span>}
-                        {resStatus && <div className="form-success visible" role="status">{resStatus}</div>}
 
                         <div className="btn-group">
                           <button type="submit" className="btn btn-primary">{editingResId ? 'Save Resource' : 'Add Resource'}</button>
@@ -1579,8 +1717,10 @@ export default function AdminPage() {
                         <button type="button" className="btn btn-secondary btn-sm" onClick={() => setResources(resetResources())}>Reset Defaults</button>
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                        {resources.map((r) => (
-                          <article key={r.id} className="card" style={{ padding: 16 }}>
+                        {resources.map((r, idx) => {
+                          const drag = getDragProps('resources', idx, resources, setResources, saveResources);
+                          return (
+                          <article key={r.id} className="card" {...drag} style={{ padding: 16, ...drag.style }}>
                             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
                               <span className="tag" style={{ marginBottom: 0 }}>{r.type}</span>
                               <span className="tag" style={{ marginBottom: 0, background: 'var(--color-cream)' }}>{r.audience}</span>
@@ -1591,7 +1731,8 @@ export default function AdminPage() {
                               <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleDeleteResource(r.id)}>Delete</button>
                             </div>
                           </article>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
                   </div>
@@ -1664,7 +1805,6 @@ export default function AdminPage() {
                         </div>
 
                         {testError && <span className="form-error visible">{testError}</span>}
-                        {testStatus && <div className="form-success visible">{testStatus}</div>}
 
                         <div className="btn-group">
                           <button type="submit" className="btn btn-primary">
@@ -1695,8 +1835,10 @@ export default function AdminPage() {
                         </button>
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                        {testimonials.map((t) => (
-                          <article key={t.id} className="card" style={{ padding: 18 }}>
+                        {testimonials.map((t, idx) => {
+                          const drag = getDragProps('testimonials', idx, testimonials, setTestimonials, saveTestimonials);
+                          return (
+                          <article key={t.id} className="card" {...drag} style={{ padding: 18, ...drag.style }}>
                             <span className="tag" style={{ alignSelf: 'flex-start', marginBottom: 8 }}>{t.tag}</span>
                             <p className="testimonial-quote" style={{ fontSize: '0.95rem', marginBottom: 10 }}>{t.quote}</p>
                             <p style={{ fontSize: '0.86rem', marginBottom: 12 }}>
@@ -1716,13 +1858,15 @@ export default function AdminPage() {
                               </button>
                             </div>
                           </article>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
                   </div>
                 </div>
               )}
-            </>
+              </div>
+            </div>
           )}
         </div>
       </section>

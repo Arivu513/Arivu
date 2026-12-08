@@ -110,15 +110,15 @@ export default function MediaGalleryPage() {
             {videos.map((vid) => {
               const embedUrl = getYouTubeEmbedUrl(vid.url);
               return (
-                <article key={vid.id} className="card">
-                  <div style={{ aspectRatio: '16/9', borderRadius: 'var(--radius-sm)', overflow: 'hidden', background: 'var(--color-sage-100)', marginBottom: 14 }}>
+                <article key={vid.id} className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                  <div style={{ aspectRatio: '16/9', overflow: 'hidden', background: 'var(--color-sage-100)' }}>
                     {embedUrl ? (
                       <iframe
                         title={vid.title}
                         src={embedUrl}
                         width="100%"
                         height="100%"
-                        style={{ border: 0 }}
+                        style={{ border: 0, display: 'block' }}
                         loading="lazy"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
@@ -136,17 +136,19 @@ export default function MediaGalleryPage() {
                       </div>
                     )}
                   </div>
-                  <h3 style={{ fontSize: '1.1rem', marginBottom: 6 }}>{vid.title}</h3>
-                  <p style={{ marginBottom: 12, fontSize: '0.92rem' }}>{vid.description}</p>
-                  <a
-                    href={vid.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="card-footer-link"
-                    style={{ fontSize: '0.9rem' }}
-                  >
-                    Open Video →
-                  </a>
+                  <div style={{ padding: '14px 18px 18px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+                    <h3 style={{ fontSize: '1.1rem', marginBottom: 6 }}>{vid.title}</h3>
+                    {vid.description && <p style={{ marginBottom: 10, fontSize: '0.92rem' }}>{vid.description}</p>}
+                    <a
+                      href={vid.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="card-footer-link"
+                      style={{ fontSize: '0.9rem', marginTop: 'auto' }}
+                    >
+                      Open Video →
+                    </a>
+                  </div>
                 </article>
               );
             })}
@@ -185,7 +187,40 @@ export default function MediaGalleryPage() {
           {galleryItems.length > 0 ? (
             galleryItems.map((entry, entryIdx) => {
               const imgs = getGalleryItemImages(entry);
-              const isReversed = entryIdx % 2 === 1;
+
+              if (imgs.length <= 2) {
+                return (
+                  <div key={entry.id} className="mosaic-album-block">
+                    <div className="mosaic-info-tile" style={{ marginBottom: 14 }}>
+                      <span className="eyebrow eyebrow-gold" style={{ alignSelf: 'flex-start', marginBottom: 10 }}>
+                        {entry.album}
+                      </span>
+                      <h3 style={{ marginBottom: 8 }}>{entry.title}</h3>
+                      <p style={{ marginBottom: 0, fontSize: '0.94rem' }}>{entry.caption}</p>
+                    </div>
+                    <div className="grid grid-2" style={{ gap: 16 }}>
+                      {imgs.map((imgSrc, i) => (
+                        <button
+                          key={`${entry.id}-two-${i}`}
+                          type="button"
+                          className="mosaic-tile"
+                          style={{ height: 300 }}
+                          onClick={() => openLightbox(imgSrc, entry, i)}
+                        >
+                          <img src={imgSrc} alt={`${entry.title} (${i + 1})`} loading="lazy" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+
+              const isReversed =
+                entry.layout === 'right'
+                  ? true
+                  : entry.layout === 'left'
+                    ? false
+                    : entryIdx % 2 === 1;
               const smallTop = imgs.slice(0, 2);
               const bigTop = imgs.slice(2, 4);
               const extraImgs = imgs.slice(4);
@@ -225,7 +260,7 @@ export default function MediaGalleryPage() {
 
                     {bigTop.length > 0 && (
                       <div className="mosaic-secondary-col">
-                        <div className="mosaic-big-pair" style={bigTop.length === 1 ? { gridTemplateColumns: '1fr' } : undefined}>
+                        <div className="mosaic-big-pair">
                           {bigTop.map((imgSrc, i) => (
                             <button
                               key={`${entry.id}-b-${i}`}

@@ -70,7 +70,7 @@ export function getTestimonials() {
     const raw = localStorage.getItem(TESTIMONIALS_STORAGE_KEY);
     if (!raw) return DEFAULT_TESTIMONIALS;
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_TESTIMONIALS;
+    return Array.isArray(parsed) ? parsed : DEFAULT_TESTIMONIALS;
   } catch {
     return DEFAULT_TESTIMONIALS;
   }

@@ -4,6 +4,7 @@ import cors from 'cors';
 import mongoose from 'mongoose';
 import path from 'node:path';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 import { DEFAULT_UPCOMING_EVENTS, DEFAULT_PAST_EVENTS } from '../client/src/data/events.js';
@@ -28,6 +29,63 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 const MONGODB_URI = process.env.MONGODB_URI;
+const ADMIN_PASSCODE = process.env.ADMIN_PASSCODE || '';
+const ADMIN_SESSION_TTL_MS = 30 * 60 * 1000;
+const SESSION_KEY = crypto
+  .createHash('sha256')
+  .update(process.env.ADMIN_SESSION_SECRET || `${MONGODB_URI || 'arivu-local'}:${ADMIN_PASSCODE}`)
+  .digest();
+const revokedTokens = new Map();
+
+function verifyPasscode(input) {
+  if (!ADMIN_PASSCODE) return false;
+  const inputHash = crypto.createHash('sha256').update(String(input || '')).digest();
+  const expectedHash = crypto.createHash('sha256').update(ADMIN_PASSCODE).digest();
+  return crypto.timingSafeEqual(inputHash, expectedHash);
+}
+
+function encryptAdminToken(payload) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', SESSION_KEY, iv);
+  const encrypted = Buffer.concat([cipher.update(JSON.stringify(payload), 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `${iv.toString('base64url')}.${tag.toString('base64url')}.${encrypted.toString('base64url')}`;
+}
+
+function decryptAdminToken(token) {
+  if (!token || typeof token !== 'string') return null;
+  const expIfRevoked = revokedTokens.get(token);
+  if (expIfRevoked !== undefined) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  try {
+    const iv = Buffer.from(parts[0], 'base64url');
+    const tag = Buffer.from(parts[1], 'base64url');
+    const encrypted = Buffer.from(parts[2], 'base64url');
+    const decipher = crypto.createDecipheriv('aes-256-gcm', SESSION_KEY, iv);
+    decipher.setAuthTag(tag);
+    const decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()]).toString('utf8');
+    const payload = JSON.parse(decrypted);
+    if (payload?.role !== 'admin' || typeof payload.exp !== 'number' || Date.now() >= payload.exp) {
+      return null;
+    }
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+function requireAdminAuth(req, res, next) {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const payload = decryptAdminToken(token);
+  if (!payload) {
+    return res.status(401).json({ ok: false, error: 'Unauthorized or session expired.' });
+  }
+  req.admin = payload;
+  req.adminToken = token;
+  next();
+}
 
 app.use(cors());
 app.use(express.json({ limit: '15mb' }));
@@ -160,6 +218,7 @@ const GalleryItem = mongoose.model(
     {
       id: { type: String, required: true },
       album: String,
+      layout: String,
       title: String,
       caption: String,
       src: String,
@@ -230,6 +289,12 @@ const Testimonial = mongoose.model(
   'testimonials'
 );
 
+const SeedMeta = mongoose.model(
+  'SeedMeta',
+  new mongoose.Schema({ key: { type: String, required: true, unique: true } }, { timestamps: true }),
+  'seed_meta'
+);
+
 const Submission = mongoose.model(
   'Submission',
   new mongoose.Schema(
@@ -263,6 +328,8 @@ function stripMeta(doc) {
 
 async function seedIfEmpty() {
   for (const [key, entry] of Object.entries(KEY_MAP)) {
+    const alreadySeeded = await SeedMeta.exists({ key });
+    if (alreadySeeded) continue;
     const count = await entry.model.countDocuments();
     if (count === 0) {
       if (entry.isSingle) {
@@ -274,8 +341,52 @@ async function seedIfEmpty() {
       }
       console.log(`Seeded MongoDB collection for ${key}`);
     }
+    await SeedMeta.create({ key });
   }
 }
+
+let dbConnectPromise = null;
+let seeded = false;
+
+async function ensureDbConnected() {
+  if (!MONGODB_URI) {
+    throw new Error('MONGODB_URI is not set');
+  }
+  if (mongoose.connection.readyState === 1) {
+    if (!seeded) {
+      await seedIfEmpty();
+      seeded = true;
+    }
+    return;
+  }
+  if (!dbConnectPromise) {
+    dbConnectPromise = mongoose
+      .connect(MONGODB_URI, { serverSelectionTimeoutMS: 10000 })
+      .then(async () => {
+        console.log('Connected to MongoDB Atlas:', mongoose.connection.name);
+        if (!seeded) {
+          await seedIfEmpty();
+          seeded = true;
+        }
+      })
+      .catch((err) => {
+        dbConnectPromise = null;
+        throw err;
+      });
+  }
+  await dbConnectPromise;
+}
+
+app.use('/api', async (req, res, next) => {
+  if (req.path.startsWith('/admin')) return next();
+  try {
+    await ensureDbConnected();
+    next();
+  } catch (err) {
+    console.error('MongoDB connection error:', err.message);
+    res.status(500).json({ ok: false, error: 'Database connection failed.' });
+  }
+});
 
 app.get('/api/health', (_req, res) => {
   res.json({
@@ -283,6 +394,35 @@ app.get('/api/health', (_req, res) => {
     dbState: mongoose.connection.readyState,
     dbName: mongoose.connection.name || null,
   });
+});
+
+app.post('/api/admin/login', (req, res) => {
+  const { passcode } = req.body || {};
+  if (!verifyPasscode(passcode)) {
+    return res.status(401).json({ ok: false, error: 'Incorrect passcode. Please try again.' });
+  }
+  const iat = Date.now();
+  const exp = iat + ADMIN_SESSION_TTL_MS;
+  const token = encryptAdminToken({ role: 'admin', iat, exp });
+  res.json({ ok: true, token, expiresAt: exp });
+});
+
+app.get('/api/admin/verify', requireAdminAuth, (req, res) => {
+  res.json({ ok: true, expiresAt: req.admin.exp });
+});
+
+app.post('/api/admin/logout', (req, res) => {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  if (token) {
+    const payload = decryptAdminToken(token);
+    revokedTokens.set(token, payload?.exp || Date.now() + ADMIN_SESSION_TTL_MS);
+    const now = Date.now();
+    for (const [t, exp] of revokedTokens.entries()) {
+      if (exp <= now) revokedTokens.delete(t);
+    }
+  }
+  res.json({ ok: true });
 });
 
 app.get('/api/content', async (_req, res) => {
@@ -300,11 +440,11 @@ app.get('/api/content', async (_req, res) => {
     res.json({ ok: true, data: result });
   } catch (err) {
     console.error('GET /api/content failed:', err);
-    res.status(500).json({ ok: false, error: err.message });
+    res.status(500).json({ ok: false, error: 'Failed to load content.' });
   }
 });
 
-app.put('/api/content/:key', async (req, res) => {
+app.put('/api/content/:key', requireAdminAuth, async (req, res) => {
   try {
     const { key } = req.params;
     const { data } = req.body;
@@ -327,11 +467,11 @@ app.put('/api/content/:key', async (req, res) => {
     res.json({ ok: true, key });
   } catch (err) {
     console.error('PUT /api/content/:key failed:', err);
-    res.status(500).json({ ok: false, error: err.message });
+    res.status(500).json({ ok: false, error: 'Failed to update content.' });
   }
 });
 
-app.delete('/api/content/:key', async (req, res) => {
+app.delete('/api/content/:key', requireAdminAuth, async (req, res) => {
   try {
     const { key } = req.params;
     const entry = KEY_MAP[key];
@@ -349,7 +489,7 @@ app.delete('/api/content/:key', async (req, res) => {
     res.json({ ok: true, key, reset: true });
   } catch (err) {
     console.error('DELETE /api/content/:key failed:', err);
-    res.status(500).json({ ok: false, error: err.message });
+    res.status(500).json({ ok: false, error: 'Failed to reset content.' });
   }
 });
 
@@ -363,22 +503,22 @@ app.post('/api/submissions', async (req, res) => {
     res.status(201).json({ ok: true, id: created._id });
   } catch (err) {
     console.error('POST /api/submissions failed:', err);
-    res.status(500).json({ ok: false, error: err.message });
+    res.status(500).json({ ok: false, error: 'Failed to save submission.' });
   }
 });
 
-app.get('/api/submissions', async (_req, res) => {
+app.get('/api/submissions', requireAdminAuth, async (_req, res) => {
   try {
     const items = await Submission.find({}).sort({ createdAt: -1 }).limit(100).lean();
     res.json({ ok: true, data: items });
   } catch (err) {
     console.error('GET /api/submissions failed:', err);
-    res.status(500).json({ ok: false, error: err.message });
+    res.status(500).json({ ok: false, error: 'Failed to load submissions.' });
   }
 });
 
 const distDir = path.resolve(__dirname, '../client/dist');
-if (fs.existsSync(path.join(distDir, 'index.html'))) {
+if (!process.env.VERCEL && fs.existsSync(path.join(distDir, 'index.html'))) {
   app.use(express.static(distDir));
   app.use((req, res, next) => {
     if (req.method !== 'GET' || req.path.startsWith('/api')) return next();
@@ -392,11 +532,7 @@ async function start() {
     process.exit(1);
   }
   try {
-    await mongoose.connect(MONGODB_URI, {
-      serverSelectionTimeoutMS: 10000,
-    });
-    console.log('Connected to MongoDB Atlas:', mongoose.connection.name);
-    await seedIfEmpty();
+    await ensureDbConnected();
     app.listen(PORT, () => {
       console.log(`ARIVU API server listening on http://localhost:${PORT}`);
     });
@@ -406,4 +542,8 @@ async function start() {
   }
 }
 
-start();
+if (!process.env.VERCEL) {
+  start();
+}
+
+export default app;

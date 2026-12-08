@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import SeoHead from '../components/SeoHead';
+import { scrollToElementWithOffset } from '../components/Layout';
 import { getTeamMembers } from '../data/team';
 import { getCredentials } from '../data/credentials';
 
@@ -28,10 +29,25 @@ const APPROACH_METHODS = [
 ];
 
 export default function AboutPage() {
+  const location = useLocation();
   const [teamMembers] = useState(() => getTeamMembers());
   const [credentials] = useState(() => getCredentials());
   const [carouselOffset, setCarouselOffset] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [expandedIds, setExpandedIds] = useState({});
+
+  useEffect(() => {
+    if (location.hash) {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target) {
+        setTimeout(() => scrollToElementWithOffset(target), 60);
+      }
+    }
+  }, [location.hash]);
+
+  const toggleBio = (key) => {
+    setExpandedIds((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   useEffect(() => {
     if (isPaused || credentials.length <= 1) return undefined;
@@ -99,27 +115,8 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Section 3: Our Approach */}
-      <section className="section bg-cream">
-        <div className="container">
-          <div className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 32 }}>
-            <span className="eyebrow eyebrow-gold">Our Approach</span>
-            <h2>Grounded Methods Explained Plainly</h2>
-            <p>We blend clinical psychotherapy with structured coaching and experiential tools, tailored to your context.</p>
-          </div>
-          <div className="grid grid-3">
-            {APPROACH_METHODS.map((m) => (
-              <article key={m.title} className="card">
-                <h3>{m.title}</h3>
-                <p style={{ marginBottom: 0 }}>{m.desc}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Section 4: Our Story */}
-      <section className="section bg-white">
+      {/* Section 3: Our Story */}
+      <section className="section bg-cream" id="our-story">
         <div className="container">
           <div className="split-feature">
             <div>
@@ -147,61 +144,100 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Section 5: Meet the Team */}
-      <section className="section bg-cream-alt" id="team">
+      {/* Section 4: Our Approach */}
+      <section className="section bg-white" id="our-approach">
         <div className="container">
+          <div className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 32 }}>
+            <span className="eyebrow eyebrow-gold">Our Approach</span>
+            <h2>Grounded Methods Explained Plainly</h2>
+            <p>We blend clinical psychotherapy with structured coaching and experiential tools, tailored to your context.</p>
+          </div>
+          <div className="grid grid-3">
+            {APPROACH_METHODS.map((m) => (
+              <article key={m.title} className="card">
+                <h3>{m.title}</h3>
+                <p style={{ marginBottom: 0 }}>{m.desc}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Section 5: Our Board */}
+      <section className="section bg-cream-alt" id="our-board">
+        <div className="container" id="team">
           <div className="text-center max-w-narrow" style={{ marginBottom: 36 }}>
-            <span className="eyebrow">Our Experts</span>
-            <h2>Meet the Team</h2>
-            <p>Each expert brings specialised clinical, educational, or leadership experience to our shared practice.</p>
+            <span className="eyebrow">Leadership &amp; Practice</span>
+            <h2>Our Board</h2>
+            <p>Each member brings specialised clinical, educational, or leadership experience to our shared practice.</p>
           </div>
 
           <div className="grid grid-2">
-            {teamMembers.map((member) => (
-              <article key={member.id || member.name} className="card">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
-                  <img
-                    src={member.photo}
-                    alt={member.name}
-                    loading="lazy"
-                    width="88"
-                    height="88"
-                    style={{ width: 80, height: 80, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--color-sage-200)', flexShrink: 0 }}
-                  />
-                  <div>
-                    <h3 style={{ fontSize: '1.2rem', marginBottom: 4 }}>{member.name}</h3>
-                    <p style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--color-sage-700)', marginBottom: 0 }}>
-                      {member.role}
-                    </p>
+            {teamMembers.map((member) => {
+              const memberKey = member.id || member.name;
+              const isOpen = Boolean(expandedIds[memberKey]);
+              return (
+                <article key={memberKey} className="card">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
+                    <img
+                      src={member.photo}
+                      alt={member.name}
+                      loading="lazy"
+                      width="88"
+                      height="88"
+                      style={{ width: 80, height: 80, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--color-sage-200)', flexShrink: 0 }}
+                    />
+                    <div>
+                      <h3 style={{ fontSize: '1.2rem', marginBottom: 4 }}>{member.name}</h3>
+                      <p style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--color-sage-700)', marginBottom: 0 }}>
+                        {member.role}
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
-                  {member.tags.map((tag) => (
-                    <span key={tag} className="tag" style={{ marginBottom: 0 }}>{tag}</span>
-                  ))}
-                </div>
+                  {member.qualifications && (
+                    <p style={{ fontSize: '0.88rem', marginBottom: 8 }}>
+                      <strong>Qualifications &amp; Certifications:</strong> {member.qualifications}
+                    </p>
+                  )}
+                  <p style={{ fontSize: '0.88rem', marginBottom: 8 }}>
+                    <strong>Specialisations:</strong> {member.specialisations}
+                  </p>
+                  {member.languages && (
+                    <p style={{ fontSize: '0.88rem', marginBottom: 12 }}>
+                      <strong>Languages:</strong> {member.languages}
+                    </p>
+                  )}
 
-                <p style={{ fontSize: '0.88rem', marginBottom: 8 }}>
-                  <strong>Qualifications &amp; Certifications:</strong> {member.qualifications}
-                </p>
-                <p style={{ fontSize: '0.88rem', marginBottom: 8 }}>
-                  <strong>Specialisations:</strong> {member.specialisations}
-                </p>
-                <p style={{ fontSize: '0.88rem', marginBottom: 12 }}>
-                  <strong>Languages:</strong> {member.languages}
-                </p>
-                <p className="text-justify" style={{ fontSize: '0.92rem', marginBottom: 20 }}>{member.bio}</p>
+                  {member.bio && (
+                    <div style={{ marginTop: 'auto' }}>
+                      <button
+                        type="button"
+                        className="card-footer-link"
+                        aria-expanded={isOpen}
+                        onClick={() => toggleBio(memberKey)}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          padding: 0,
+                          fontFamily: 'inherit',
+                          fontSize: '0.92rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {isOpen ? 'Show Less ↑' : 'Read More →'}
+                      </button>
 
-                <Link
-                  to="/contact"
-                  className="btn btn-primary btn-sm"
-                  style={{ marginTop: 'auto', alignSelf: 'flex-start' }}
-                >
-                  Book with {member.name}
-                </Link>
-              </article>
-            ))}
+                      {isOpen && (
+                        <p className="text-justify" style={{ fontSize: '0.92rem', marginTop: 12, marginBottom: 0 }}>
+                          {member.bio}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>

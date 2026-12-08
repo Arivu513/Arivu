@@ -1,23 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SeoHead from '../components/SeoHead';
-import { BLOG_CATEGORIES, getBlogPosts } from '../data/blogs';
+import { getBlogPosts } from '../data/blogs';
 
 export default function BlogPage() {
   const [posts] = useState(() => getBlogPosts());
-  const [filter, setFilter] = useState('All');
-  const [query, setQuery] = useState('');
+  const [showAll, setShowAll] = useState(false);
 
-  const visible = posts.filter((p) => {
-    const matchesCat = filter === 'All' || p.category === filter;
-    const q = query.trim().toLowerCase();
-    const matchesQ =
-      !q ||
-      p.heading.toLowerCase().includes(q) ||
-      p.description.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q);
-    return matchesCat && matchesQ;
-  });
+  const visible = showAll ? posts : posts.slice(0, 9);
 
   return (
     <>
@@ -43,7 +33,7 @@ export default function BlogPage() {
         <div className="container">
           <div className="grid grid-2" style={{ alignItems: 'center', gap: 36 }}>
             <div>
-              <img src="/assets/images/jayanthi-portrait.svg" alt="Jayanthi R Prasad, founder of Arivu" style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-md)' }} width="640" height="480" />
+              <img src="/assets/images/unnamed (1).png" alt="Jayanthi R Prasad, founder of Arivu" style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-md)' }} width="640" height="480" />
             </div>
             <div>
               <span className="eyebrow eyebrow-gold">My Story</span>
@@ -61,29 +51,6 @@ export default function BlogPage() {
 
       <section className="section bg-cream">
         <div className="container">
-          <div className="filter-bar">
-            <div className="filter-pills" role="group" aria-label="Filter blog posts by category">
-              {['All', ...BLOG_CATEGORIES].map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  className={`filter-pill${filter === cat ? ' active' : ''}`}
-                  onClick={() => setFilter(cat)}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-            <input
-              type="search"
-              className="search-input"
-              placeholder="Search articles..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              aria-label="Search blog articles"
-            />
-          </div>
-
           <div className="grid grid-3" id="blog-grid">
             {visible.map((post) => (
               <a
@@ -111,8 +78,16 @@ export default function BlogPage() {
             ))}
           </div>
 
-          {visible.length === 0 && (
-            <p className="text-center" style={{ marginTop: 28 }}>No articles matched your search.</p>
+          {posts.length > 9 && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 24 }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setShowAll((prev) => !prev)}
+              >
+                {showAll ? 'Show Less' : 'See More →'}
+              </button>
+            </div>
           )}
         </div>
       </section>
