@@ -235,9 +235,9 @@ export default function ButterflyHero() {
       visW = visH * cam.aspect;
 
       const wide = cam.aspect > 1.15;
-      // Exact screen-space sizing: 250px x 300px on desktop, 0.68x on mobile so full wings fit cleanly above the card
+      // Exact screen-space sizing: 250px x 300px on desktop, 0.52x on mobile
       const pxToWorld = visH / Math.max(h, 1);
-      const mobileFactor = wide ? 1 : 0.68;
+      const mobileFactor = wide ? 1 : 0.52;
       const scaleX = (250 * mobileFactor * pxToWorld) / 2.3;
       const scaleZ = (300 * mobileFactor * pxToWorld) / 2.1;
       const uniformY = (scaleX + scaleZ) * 0.5;
@@ -387,7 +387,7 @@ export default function ButterflyHero() {
         className="butterfly-replay-btn"
         onClick={() => replayTriggerRef.current && replayTriggerRef.current()}
       >
-        <span aria-hidden="true">↻</span> Replay Flight
+        <span aria-hidden="true">↻</span> Replay
       </button>
     </section>
   );
