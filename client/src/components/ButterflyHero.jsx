@@ -385,9 +385,11 @@ export default function ButterflyHero() {
       <button
         type="button"
         className="butterfly-replay-btn"
+        aria-label="Replay Flight"
+        title="Replay Flight"
         onClick={() => replayTriggerRef.current && replayTriggerRef.current()}
       >
-        <span aria-hidden="true">↻</span> Replay
+        <span aria-hidden="true">↻</span>
       </button>
     </section>
   );
