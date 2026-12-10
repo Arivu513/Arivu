@@ -23,9 +23,6 @@ export default function TestimonialsPage() {
 
       <section className="page-hero">
         <div className="container">
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link to="/">Home</Link> <span aria-hidden="true">/</span> <span aria-current="page">Testimonials</span>
-          </nav>
           <h1>Testimonials</h1>
           <p className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 0 }}>
             Shared with consent; names withheld for confidentiality.

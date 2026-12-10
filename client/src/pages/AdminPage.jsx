@@ -57,7 +57,6 @@ const EMPTY_EVENT = {
   mode: 'Offline',
   venue: 'Arivu, 720, 8th Main Rd, 3rd Phase, J. P. Nagar, Bengaluru',
   meetingLink: '',
-  seatsLeft: '15 seats left',
   description: '',
   cardClass: 'card-sage',
 };
@@ -846,9 +845,6 @@ export default function AdminPage() {
       <section className="page-hero">
         <div className="container" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
           <div>
-            <nav className="breadcrumb" aria-label="Breadcrumb">
-              <Link to="/">Home</Link> <span aria-hidden="true">/</span> <span aria-current="page">Admin Panel</span>
-            </nav>
             <h1>Arivu Content Admin</h1>
             <p style={{ marginBottom: 0 }}>Manage page content.</p>
           </div>
@@ -1018,19 +1014,13 @@ export default function AdminPage() {
                               <input id="ev-link" type="url" className="form-control" value={form.meetingLink} onChange={(e) => setForm({ ...form, meetingLink: e.target.value })} placeholder="https://meet.google.com/..." />
                             </div>
                           )}
-                          <div className="form-grid form-grid-2">
-                            <div className="form-group">
-                              <label className="form-label" htmlFor="ev-seats">Seats Left</label>
-                              <input id="ev-seats" type="text" className="form-control" value={form.seatsLeft} onChange={(e) => setForm({ ...form, seatsLeft: e.target.value })} />
-                            </div>
-                            <div className="form-group">
-                              <label className="form-label" htmlFor="ev-theme">Card Style</label>
-                              <select id="ev-theme" className="form-control" value={form.cardClass} onChange={(e) => setForm({ ...form, cardClass: e.target.value })}>
-                                <option value="card-sage">Sage</option>
-                                <option value="card-gold">Gold</option>
-                                <option value="card-lavender">Lavender</option>
-                              </select>
-                            </div>
+                          <div className="form-group">
+                            <label className="form-label" htmlFor="ev-theme">Card Style</label>
+                            <select id="ev-theme" className="form-control" value={form.cardClass} onChange={(e) => setForm({ ...form, cardClass: e.target.value })}>
+                              <option value="card-sage">Sage</option>
+                              <option value="card-gold">Gold</option>
+                              <option value="card-lavender">Lavender</option>
+                            </select>
                           </div>
                           <div className="form-group">
                             <label className="form-label" htmlFor="ev-desc">Short 2-Line Description (Optional)</label>

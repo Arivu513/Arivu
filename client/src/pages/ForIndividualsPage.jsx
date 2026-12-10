@@ -8,13 +8,11 @@ import ServiceCta from '../components/ServiceCta';
 import { getScrollOffset, scrollToElementWithOffset } from '../components/Layout';
 
 const IN_PAGE_LINKS = [
-  { id: 'areas-we-support', label: 'Areas We Support', icon: 'heart' },
   { id: 'individual-psychotherapy', label: '1-on-1 Therapy', icon: 'user' },
   { id: 'group-therapy', label: 'Group Therapy', icon: 'users' },
-  { id: 'family-parenting', label: 'Family & Parenting', icon: 'home' },
+  { id: 'family-parenting', label: 'Relationships', icon: 'heart' },
   { id: 'children-teens-students', label: 'Children & Teens', icon: 'sun' },
   { id: 'personal-growth', label: 'Personal Growth', icon: 'compass' },
-  { id: 'getting-started', label: 'Getting Started', icon: 'check' },
 ];
 
 function TabIcon({ name }) {
@@ -110,7 +108,7 @@ const INDIVIDUAL_FAQS = [
 
 export default function ForIndividualsPage() {
   const location = useLocation();
-  const [activeId, setActiveId] = useState('areas-we-support');
+  const [activeId, setActiveId] = useState('individual-psychotherapy');
 
   useEffect(() => {
     if (location.hash) {
@@ -154,13 +152,12 @@ export default function ForIndividualsPage() {
       {/* Page Intro */}
       <section className="page-hero page-hero-service" id="top">
         <div className="container">
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link to="/">Home</Link> <span aria-hidden="true">/</span> <span aria-current="page">For Individuals</span>
-          </nav>
-          <span className="eyebrow eyebrow-gold">For Individuals</span>
-          <h1>Care, Clarity &amp; Healing at Your Own Pace</h1>
+          <h1>
+            <span style={{ display: 'block' }}>Care, Clarity &amp; Healing</span>
+            <span style={{ display: 'block' }}>at Your Own Pace</span>
+          </h1>
           <p className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 0, fontSize: '1.05rem', color: 'var(--color-charcoal)' }}>
-            Psychotherapy is a confidential, collaborative space to explore your thoughts, feelings and behaviours. It is not about quick fixes or advice. It gives you tools to understand the roots of your distress, build healthier ways to regulate yourself, and create lasting change. Our experts offer a compassionate, non-judgmental space where you feel heard, respected and empowered.
+            Psychotherapy is a confidential, non-judgmental space to explore your thoughts and feelings, understand the roots of distress, and build tools for lasting change. Our experts walk alongside you so you feel heard, respected, and empowered.
           </p>
 
           <nav className="hero-tab-grid" aria-label="For Individuals sections">
@@ -199,15 +196,7 @@ export default function ForIndividualsPage() {
             {SUPPORT_CLUSTERS.map((cluster) => (
               <article key={cluster.title} className={`card ${cluster.tone}`}>
                 <h3>{cluster.title}</h3>
-                <p>{cluster.desc}</p>
-                <p style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--color-sage-800)', marginBottom: cluster.note ? 6 : 0 }}>
-                  {cluster.clinician}
-                </p>
-                {cluster.note && (
-                  <p style={{ fontSize: '0.86rem', fontStyle: 'italic', marginBottom: 0 }}>
-                    {cluster.note}
-                  </p>
-                )}
+                <p style={{ marginBottom: 0 }}>{cluster.desc}</p>
               </article>
             ))}
           </div>
@@ -229,7 +218,7 @@ export default function ForIndividualsPage() {
                 className="btn btn-primary"
                 onClick={() => jumpToForm('Individual Psychotherapy')}
               >
-                Book an introductory call
+                Book a Discovery call
               </button>
             </div>
             <div className="card card-sage">
@@ -276,10 +265,15 @@ export default function ForIndividualsPage() {
 
           <div className="card bg-white" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 20 }}>
             <div style={{ flex: '1 1 480px' }}>
-              <strong>Group Details:</strong>{' '}
-              <span style={{ color: 'var(--color-charcoal-muted)' }}>
-                Small, curated circles of 6–10 participants · 75–90 minute sessions · Available online and in JP Nagar, Bengaluru
-              </span>
+              <div>
+                <strong>Group Details:</strong>{' '}
+                <span style={{ color: 'var(--color-charcoal-muted)' }}>
+                  Small, curated circles of 6–10 participants · 75–90 minute sessions
+                </span>
+              </div>
+              <div style={{ paddingTop: 4, color: 'var(--color-charcoal-muted)' }}>
+                Available online and in JP Nagar, Bengaluru
+              </div>
             </div>
             <button
               type="button"
@@ -297,8 +291,8 @@ export default function ForIndividualsPage() {
         <div className="container">
           <div className="grid grid-2">
             <article className="card">
-              <span className="eyebrow">Home &amp; Relationships</span>
-              <h2>Family &amp; Parenting</h2>
+              <span className="eyebrow">Family &amp; Parenting </span>
+              <h2>Home &amp; Relationships</h2>
               <p>
                 Compassionate support for family conflict resolution, parenting challenges, and children's emotional or behavioural issues.
               </p>
@@ -311,7 +305,7 @@ export default function ForIndividualsPage() {
                 style={{ marginTop: 'auto', alignSelf: 'flex-start' }}
                 onClick={() => jumpToForm('Family & Parenting')}
               >
-                Enquire about Family Sessions
+                Get More Info
               </button>
             </article>
 
@@ -321,21 +315,14 @@ export default function ForIndividualsPage() {
               <p>
                 Structured programmes and counselling for young people covering study skills, career planning, identity, emotional regulation, and managing academic pressure.
               </p>
-              <p style={{ marginBottom: 20 }}>
-                Explore upcoming holiday camps and student workshops on our Events page.
-              </p>
-              <div className="btn-group" style={{ marginTop: 'auto' }}>
-                <Link to="/workshops-events" className="btn btn-primary btn-sm">
-                  View Camps &amp; Workshops
-                </Link>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => jumpToForm('Children, Teens & Students')}
-                >
-                  Book Youth Support
-                </button>
-              </div>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                style={{ marginTop: 'auto', alignSelf: 'flex-start' }}
+                onClick={jumpToForm}
+              >
+                Explore More
+              </button>
             </article>
           </div>
         </div>
@@ -374,7 +361,7 @@ export default function ForIndividualsPage() {
             <div className="card">
               <span className="step-number">1</span>
               <h3>Reach Out</h3>
-              <p style={{ marginBottom: 0 }}>Book an introductory call or send a message using the form below.</p>
+              <p style={{ marginBottom: 0 }}>Book a Discovery call or send us a message whatsapp.</p>
             </div>
             <div className="card">
               <span className="step-number">2</span>

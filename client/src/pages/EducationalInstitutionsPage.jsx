@@ -4,24 +4,6 @@ import FaqAccordion from '../components/FaqAccordion';
 import CredentialsCarousel from '../components/CredentialsCarousel';
 import TestimonialsCarousel from '../components/TestimonialsCarousel';
 import ServiceCta from '../components/ServiceCta';
-import { scrollToElementWithOffset } from '../components/Layout';
-
-const INSTITUTION_TABS = [
-  { id: 'campus-ecosystem', label: 'Campus Ecosystem', icon: 'users' },
-  { id: 'workshop-modules', label: 'Workshop Modules', icon: 'book' },
-  { id: 'institution-enquiry', label: 'Invite Arivu', icon: 'mail' },
-];
-
-function TabIcon({ name }) {
-  const props = { width: 34, height: 34, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
-  if (name === 'users') {
-    return <svg {...props}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>;
-  }
-  if (name === 'book') {
-    return <svg {...props}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>;
-  }
-  return <svg {...props}><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>;
-}
 
 const SCHOOL_FAQS = [
   {
@@ -50,34 +32,14 @@ export default function EducationalInstitutionsPage() {
 
       <section className="page-hero page-hero-service">
         <div className="container">
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link to="/">Home</Link> <span aria-hidden="true">/</span>
-            <span aria-current="page">For Institutions</span>
-          </nav>
-          <span className="eyebrow eyebrow-gold">Schools, Colleges &amp; Universities</span>
-          <h1>Educational Institution Programs</h1>
+          <h1>Institution Programs</h1>
           <p className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 0 }}>
             Healthy learning environments begin with emotionally supported students, empowered educators, and aware parents. Arivu partners with schools and colleges to build psychologically safe, resilient campuses.
           </p>
 
-          <nav className="hero-tab-grid" aria-label="For Institutions sections">
-            {INSTITUTION_TABS.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                className="hero-tab-box"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToElementWithOffset(document.getElementById(item.id));
-                }}
-              >
-                <span className="hero-tab-icon">
-                  <TabIcon name={item.icon} />
-                </span>
-                <span className="hero-tab-title">{item.label}</span>
-              </a>
-            ))}
-          </nav>
+          <Link to="/contact" className="btn btn-primary" style={{ marginTop: 24 }}>
+            Contact Us
+          </Link>
         </div>
       </section>
 
@@ -87,14 +49,32 @@ export default function EducationalInstitutionsPage() {
           <h2>Supporting the Whole Campus Ecosystem</h2>
           <div className="grid grid-3">
             <div className="card card-sage">
+              <div className="card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                  <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                </svg>
+              </div>
               <h3>Students</h3>
               <p style={{ marginBottom: 0 }}>Age-appropriate workshops on exam stress, emotional literacy, peer relationships, digital wellbeing, and self-confidence.</p>
             </div>
             <div className="card card-gold">
+              <div className="card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                </svg>
+              </div>
               <h3>Teachers &amp; Faculty</h3>
               <p style={{ marginBottom: 0 }}>Equipping educators to recognise early signs of distress, prevent burnout, and foster empathetic classroom management.</p>
             </div>
             <div className="card card-lavender">
+              <div className="card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+              </div>
               <h3>Parents</h3>
               <p style={{ marginBottom: 0 }}>Interactive sessions on mindful parenting, adolescent communication, navigating academic pressure, and emotional connection.</p>
             </div>
@@ -128,15 +108,29 @@ export default function EducationalInstitutionsPage() {
             <p>
               Partner schools, pre-university colleges, agricultural universities, and management institutes across Bengaluru and South India. Arivu has trained more than 5,000 teachers across South India and has worked with MBA students, agricultural science students, and pre-university students.
             </p>
-            <div className="grid grid-3" style={{ gap: 16 }}>
-              <div>
-                <p style={{ marginBottom: 0 }}><strong>For students:</strong> Study skills, career planning, identity and purpose, managing pressure, personal development.</p>
+            <div className="grid grid-2" style={{ gap: 20 }}>
+              <div className="card card-sage">
+                <div className="card-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <circle cx="12" cy="12" r="6" />
+                    <circle cx="12" cy="12" r="2" />
+                  </svg>
+                </div>
+                <h4 style={{ marginBottom: 6 }}>For Students</h4>
+                <p style={{ marginBottom: 0 }}>Study skills, career planning, identity and purpose, managing pressure, personal development.</p>
               </div>
-              <div>
-                <p style={{ marginBottom: 0 }}><strong>For educators:</strong> Teacher training, classroom wellbeing, communication with students and parents.</p>
-              </div>
-              <div>
-                <p style={{ marginBottom: 0 }}><strong>Formats:</strong> Workshops, multi-day programmes, residential camps.</p>
+              <div className="card card-gold">
+                <div className="card-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                </div>
+                <h4 style={{ marginBottom: 6 }}>For Educators</h4>
+                <p style={{ marginBottom: 0 }}>Teacher training, classroom wellbeing, communication with students and parents.</p>
               </div>
             </div>
           </div>

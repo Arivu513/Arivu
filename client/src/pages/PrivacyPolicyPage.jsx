@@ -11,9 +11,6 @@ export default function PrivacyPolicyPage() {
       />
       <section className="page-hero">
         <div className="container">
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link to="/">Home</Link> <span aria-hidden="true">/</span> <span aria-current="page">Privacy &amp; Disclaimer</span>
-          </nav>
           <h1>Privacy &amp; Disclaimer</h1>
           <p className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 0 }}>
             Effective Date: 2026 · ARIVU | Jayanthi R Prasad, Bengaluru

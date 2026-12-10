@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SeoHead from '../components/SeoHead';
-import { RESOURCE_AUDIENCES, RESOURCE_TYPES, getResources } from '../data/resources';
+import { RESOURCE_TYPES, getResources } from '../data/resources';
 import { submitToServer } from '../data/apiSync';
 
 const TYPE_FILTERS = ['All', ...RESOURCE_TYPES];
-const AUDIENCE_FILTERS = ['All Audiences', ...RESOURCE_AUDIENCES];
 
 function triggerTextDownload(fileName, content) {
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
@@ -20,7 +19,6 @@ function triggerTextDownload(fileName, content) {
 export default function ResourceCornerPage() {
   const [resources] = useState(() => getResources());
   const [typeFilter, setTypeFilter] = useState('All');
-  const [audienceFilter, setAudienceFilter] = useState('All Audiences');
   const [query, setQuery] = useState('');
   const [copiedId, setCopiedId] = useState(null);
 
@@ -32,14 +30,13 @@ export default function ResourceCornerPage() {
 
   const filtered = resources.filter((r) => {
     const matchesType = typeFilter === 'All' || r.type === typeFilter;
-    const matchesAudience = audienceFilter === 'All Audiences' || r.audience === audienceFilter;
     const q = query.trim().toLowerCase();
     const matchesQ =
       !q ||
       r.title.toLowerCase().includes(q) ||
       (r.desc && r.desc.toLowerCase().includes(q)) ||
       (r.quote && r.quote.toLowerCase().includes(q));
-    return matchesType && matchesAudience && matchesQ;
+    return matchesType && matchesQ;
   });
 
   const handleCopyQuote = (item) => {
@@ -85,9 +82,6 @@ export default function ResourceCornerPage() {
 
       <section className="page-hero">
         <div className="container">
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link to="/">Home</Link> <span aria-hidden="true">/</span> <span aria-current="page">Resources</span>
-          </nav>
           <h1>Resources</h1>
           <p className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 0 }}>
             Practical session videos, psychotherapy &amp; Transactional Analysis concepts, shareable reflections, and downloadable tools.
@@ -97,8 +91,8 @@ export default function ResourceCornerPage() {
 
       <section className="section bg-white">
         <div className="container">
-          {/* Type & Audience Filter Chips */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 28 }}>
+          {/* Type Filter Chips */}
+          <div style={{ marginBottom: 28 }}>
             <div className="filter-bar" style={{ marginBottom: 0 }}>
               <div className="filter-pills" role="group" aria-label="Filter by resource type">
                 {TYPE_FILTERS.map((t) => (
@@ -121,22 +115,6 @@ export default function ResourceCornerPage() {
                 aria-label="Search resources"
               />
             </div>
-
-            <div className="filter-pills" role="group" aria-label="Filter by audience">
-              <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--color-charcoal-muted)', alignSelf: 'center', marginRight: 4 }}>
-                Audience:
-              </span>
-              {AUDIENCE_FILTERS.map((aud) => (
-                <button
-                  key={aud}
-                  type="button"
-                  className={`filter-pill${audienceFilter === aud ? ' active' : ''}`}
-                  onClick={() => setAudienceFilter(aud)}
-                >
-                  {aud}
-                </button>
-              ))}
-            </div>
           </div>
 
           <div className="grid grid-3">
@@ -146,7 +124,6 @@ export default function ResourceCornerPage() {
                   <article key={item.id} className="card card-gold">
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
                       <span className="tag" style={{ marginBottom: 0 }}>{item.type}</span>
-                      <span className="tag" style={{ marginBottom: 0, background: 'var(--color-white)' }}>{item.audience}</span>
                     </div>
                     <p style={{ fontFamily: 'var(--font-heading)', fontSize: '1.15rem', fontStyle: 'italic', color: 'var(--color-charcoal)', marginBottom: 10 }}>
                       {item.quote}
@@ -173,7 +150,6 @@ export default function ResourceCornerPage() {
                   <article key={item.id} className="card card-sage">
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
                       <span className="tag" style={{ marginBottom: 0 }}>Download</span>
-                      <span className="tag" style={{ marginBottom: 0, background: 'var(--color-white)' }}>{item.audience}</span>
                     </div>
                     <h3>{item.title}</h3>
                     <p>{item.desc}</p>
@@ -223,7 +199,6 @@ export default function ResourceCornerPage() {
                 <article key={item.id} className="card">
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
                     <span className="tag" style={{ marginBottom: 0 }}>{item.type}</span>
-                    <span className="tag" style={{ marginBottom: 0, background: 'var(--color-cream)' }}>{item.audience}</span>
                   </div>
                   <h3>{item.title}</h3>
                   {item.whoFor && (

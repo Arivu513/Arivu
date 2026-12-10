@@ -22,7 +22,8 @@ const HOME_FAQS = [
 ];
 
 export default function HomePage() {
-  const featuredEvent = getClassifiedEvents().upcoming[0];
+  const upcomingEvents = getClassifiedEvents().upcoming;
+  const visibleEvents = upcomingEvents.slice(0, 3);
   const latestBlogs = getBlogPosts().slice(0, 3);
 
   return (
@@ -83,7 +84,13 @@ export default function HomePage() {
             <article className="card card-lavender">
               <div className="card-icon" aria-hidden="true">✨</div>
               <h3>For Businesses</h3>
-              <p>Leadership coaching, workplace wellbeing, team and frontline training, institutions and CSR.</p>
+              <ul className="service-tick-list">
+                <li>Leadership Coaching</li>
+                <li>Workplace Well-being</li>
+                <li>Communication</li>
+                <li>Operational Training</li>
+                <li>CSR &amp; Social Impact</li>
+              </ul>
               <Link to="/for-businesses" className="btn btn-primary btn-sm" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>
                 Explore More
               </Link>
@@ -91,7 +98,13 @@ export default function HomePage() {
             <article className="card card-sage">
               <div className="card-icon" aria-hidden="true">🌿</div>
               <h3>For Individuals</h3>
-              <p>Individual and group psychotherapy, family and parenting support, personal growth.</p>
+              <ul className="service-tick-list">
+                <li>1-on-1 Therapy</li>
+                <li>Group Therapy</li>
+                <li>Family &amp; Parenting</li>
+                <li>Children &amp; Teens</li>
+                <li>Personal Growth</li>
+              </ul>
               <Link to="/for-individuals" className="btn btn-primary btn-sm" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>
                 Explore More
               </Link>
@@ -125,26 +138,93 @@ export default function HomePage() {
       </section>
       */}
 
-      {/* Featured Events & Upcoming Workshops */}
-      {featuredEvent && (
+      {/* Workshops & Events */}
+      {upcomingEvents.length > 0 && (
         <section className="section-sm bg-sage-soft">
           <div className="container">
-            <div className="card card-gold">
-              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 24 }}>
-                <div style={{ flex: '1 1 520px' }}>
-                  <span className="eyebrow eyebrow-gold">Featured Events &amp; Upcoming Workshops</span>
-                  <h2 style={{ marginBottom: 8 }}>{featuredEvent.title}</h2>
-                  <p style={{ marginBottom: 8, fontWeight: 500, color: 'var(--color-charcoal)' }}>
-                    {featuredEvent.date} · {featuredEvent.time} · {featuredEvent.mode === 'Offline' ? featuredEvent.venue : 'Online'}
-                  </p>
-                  <p style={{ marginBottom: 0 }}>{featuredEvent.description}</p>
-                </div>
-                <div className="btn-group">
-                  <Link to="/contact" className="btn btn-primary">Register</Link>
-                  <Link to="/workshops-events" className="btn btn-secondary">All Workshops</Link>
+            <div className="text-center max-w-narrow" style={{ marginBottom: 24 }}>
+              <span className="eyebrow eyebrow-gold" style={{ marginBottom: 0 }}>Workshops &amp; Events</span>
+            </div>
+
+            {upcomingEvents.length === 1 ? (
+              <div className="card card-gold" style={{ padding: 0, overflow: 'hidden' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'stretch' }}>
+                  <img
+                    src={visibleEvents[0].image || '/assets/images/workshop-session.svg'}
+                    alt={visibleEvents[0].title}
+                    loading="lazy"
+                    style={{ width: 280, minHeight: 200, flex: '0 1 280px', objectFit: 'cover' }}
+                  />
+                  <div style={{ flex: '1 1 420px', padding: 28, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 24 }}>
+                    <div style={{ flex: '1 1 320px' }}>
+                      <h2 style={{ marginBottom: 8 }}>{visibleEvents[0].title}</h2>
+                      <p style={{ marginBottom: 6, fontWeight: 500, color: 'var(--color-charcoal)' }}>
+                        <strong>Date &amp; Time:</strong> {visibleEvents[0].date} · {visibleEvents[0].time}
+                      </p>
+                      <p style={{ marginBottom: 8, fontWeight: 500, color: 'var(--color-charcoal)' }}>
+                        <strong>Venue:</strong>{' '}
+                        {visibleEvents[0].mode === 'Offline' ? (
+                          visibleEvents[0].venue
+                        ) : visibleEvents[0].meetingLink ? (
+                          <a href={visibleEvents[0].meetingLink} target="_blank" rel="noopener noreferrer">
+                            Online
+                          </a>
+                        ) : (
+                          'Online'
+                        )}
+                      </p>
+                      <p style={{ marginBottom: 0 }}>{visibleEvents[0].description}</p>
+                    </div>
+                    <div className="btn-group">
+                      <Link to="/contact" className="btn btn-primary">Register</Link>
+                      <Link to="/workshops-events" className="btn btn-secondary">All Workshops</Link>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : (
+              <>
+                <div className={`grid ${upcomingEvents.length === 2 ? 'grid-2' : 'grid-3'}`}>
+                  {visibleEvents.map((ev) => (
+                    <article key={ev.id} className={`card ${ev.cardClass || ''}`} style={{ padding: 0, overflow: 'hidden' }}>
+                      <img
+                        src={ev.image || '/assets/images/workshop-session.svg'}
+                        alt={ev.title}
+                        loading="lazy"
+                        style={{ width: '100%', height: 190, objectFit: 'cover' }}
+                      />
+                      <div style={{ padding: 24, display: 'flex', flexDirection: 'column', flex: 1 }}>
+                        <h3 style={{ marginBottom: 8 }}>{ev.title}</h3>
+                        <p style={{ marginBottom: 6, fontSize: '0.92rem', color: 'var(--color-charcoal)' }}>
+                          <strong>Date &amp; Time:</strong> {ev.date} · {ev.time}
+                        </p>
+                        <p style={{ marginBottom: 10, fontSize: '0.92rem', color: 'var(--color-charcoal)' }}>
+                          <strong>Venue:</strong>{' '}
+                          {ev.mode === 'Offline' ? (
+                            ev.venue
+                          ) : ev.meetingLink ? (
+                            <a href={ev.meetingLink} target="_blank" rel="noopener noreferrer">
+                              Online
+                            </a>
+                          ) : (
+                            'Online'
+                          )}
+                        </p>
+                        <p style={{ marginBottom: 18 }}>{ev.description}</p>
+                        <Link to="/contact" className="btn btn-primary btn-sm" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>
+                          Register
+                        </Link>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+                {upcomingEvents.length > 3 && (
+                  <div style={{ display: 'flex', justifyContent: 'center', marginTop: 28 }}>
+                    <Link to="/workshops-events" className="btn btn-secondary">All Workshops</Link>
+                  </div>
+                )}
+              </>
+            )}
           </div>
         </section>
       )}

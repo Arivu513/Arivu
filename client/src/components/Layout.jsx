@@ -155,71 +155,71 @@ export default function Layout({ children }) {
       </header>
 
       <nav id="mobile-nav" className={`nav-mobile${mobileOpen ? ' open' : ''}`} aria-label="Mobile Navigation">
-          <ul className="nav-mobile-list">
-            <li>
-              <button
-                type="button"
-                className={`nav-mobile-link${isServicesActive ? ' active' : ''}`}
-                style={{ width: '100%', fontFamily: 'inherit', cursor: 'pointer' }}
-                aria-expanded={mobileServicesOpen}
-                aria-controls="mobile-services-sub"
-                onClick={() => setMobileServicesOpen((prev) => !prev)}
-              >
-                <span>Services</span>
-                <span aria-hidden="true">▾</span>
-              </button>
-              <ul id="mobile-services-sub" className={`nav-mobile-sub${mobileServicesOpen ? ' open' : ''}`}>
-                <li><Link to="/for-businesses">For Businesses</Link></li>
-                <li><Link to="/for-individuals">For Individuals</Link></li>
-                <li><Link to="/educational-institutions">For Institutions</Link></li>
-              </ul>
-            </li>
-            <li><Link to="/workshops-events" className={`nav-mobile-link${isActive('/workshops-events') ? ' active' : ''}`}>Workshops &amp; Events</Link></li>
-            <li><Link to="/resources" className={`nav-mobile-link${isActive('/resources') || isActive('/resource-corner') ? ' active' : ''}`}>Resources</Link></li>
-            <li>
-              <button
-                type="button"
-                className={`nav-mobile-link${isMediaActive ? ' active' : ''}`}
-                style={{ width: '100%', fontFamily: 'inherit', cursor: 'pointer' }}
-                aria-expanded={mobileMediaOpen}
-                aria-controls="mobile-media-sub"
-                onClick={() => setMobileMediaOpen((prev) => !prev)}
-              >
-                <span>Media</span>
-                <span aria-hidden="true">▾</span>
-              </button>
-              <ul id="mobile-media-sub" className={`nav-mobile-sub${mobileMediaOpen ? ' open' : ''}`}>
-                <li><Link to="/news-gallery#in-the-news">News</Link></li>
-                <li><Link to="/news-gallery#gallery">Gallery</Link></li>
-              </ul>
-            </li>
-            <li><Link to="/testimonials" className={`nav-mobile-link${isActive('/testimonials') ? ' active' : ''}`}>Testimonials</Link></li>
-            <li>
-              <button
-                type="button"
-                className={`nav-mobile-link${isActive('/about') ? ' active' : ''}`}
-                style={{ width: '100%', fontFamily: 'inherit', cursor: 'pointer' }}
-                aria-expanded={mobileAboutOpen}
-                aria-controls="mobile-about-sub"
-                onClick={() => setMobileAboutOpen((prev) => !prev)}
-              >
-                <span>About Us</span>
-                <span aria-hidden="true">▾</span>
-              </button>
-              <ul id="mobile-about-sub" className={`nav-mobile-sub${mobileAboutOpen ? ' open' : ''}`}>
-                <li><Link to="/about#our-story">Our Story</Link></li>
-                <li><Link to="/about#our-approach">Our Approach</Link></li>
-                <li><Link to="/about#our-board">Our Board</Link></li>
-              </ul>
-            </li>
-            <li><Link to="/blog" className={`nav-mobile-link${isActive('/blog') ? ' active' : ''}`}>Blog</Link></li>
-            <li style={{ padding: '10px 16px' }}>
-              <Link to="/contact" className="btn btn-primary btn-sm" style={{ width: '100%', justifyContent: 'center', textDecoration: 'none' }}>
-                Contact Us
-              </Link>
-            </li>
-          </ul>
-        </nav>
+        <ul className="nav-mobile-list">
+          <li>
+            <button
+              type="button"
+              className={`nav-mobile-link${isServicesActive ? ' active' : ''}`}
+              style={{ width: '100%', fontFamily: 'inherit', cursor: 'pointer' }}
+              aria-expanded={mobileServicesOpen}
+              aria-controls="mobile-services-sub"
+              onClick={() => setMobileServicesOpen((prev) => !prev)}
+            >
+              <span>Services</span>
+              <span aria-hidden="true">▾</span>
+            </button>
+            <ul id="mobile-services-sub" className={`nav-mobile-sub${mobileServicesOpen ? ' open' : ''}`}>
+              <li><Link to="/for-businesses">For Businesses</Link></li>
+              <li><Link to="/for-individuals">For Individuals</Link></li>
+              <li><Link to="/educational-institutions">For Institutions</Link></li>
+            </ul>
+          </li>
+          <li><Link to="/workshops-events" className={`nav-mobile-link${isActive('/workshops-events') ? ' active' : ''}`}>Workshops &amp; Events</Link></li>
+          <li><Link to="/resources" className={`nav-mobile-link${isActive('/resources') || isActive('/resource-corner') ? ' active' : ''}`}>Resources</Link></li>
+          <li>
+            <button
+              type="button"
+              className={`nav-mobile-link${isMediaActive ? ' active' : ''}`}
+              style={{ width: '100%', fontFamily: 'inherit', cursor: 'pointer' }}
+              aria-expanded={mobileMediaOpen}
+              aria-controls="mobile-media-sub"
+              onClick={() => setMobileMediaOpen((prev) => !prev)}
+            >
+              <span>Media</span>
+              <span aria-hidden="true">▾</span>
+            </button>
+            <ul id="mobile-media-sub" className={`nav-mobile-sub${mobileMediaOpen ? ' open' : ''}`}>
+              <li><Link to="/news-gallery#in-the-news">News</Link></li>
+              <li><Link to="/news-gallery#gallery">Gallery</Link></li>
+            </ul>
+          </li>
+          <li><Link to="/testimonials" className={`nav-mobile-link${isActive('/testimonials') ? ' active' : ''}`}>Testimonials</Link></li>
+          <li>
+            <button
+              type="button"
+              className={`nav-mobile-link${isActive('/about') ? ' active' : ''}`}
+              style={{ width: '100%', fontFamily: 'inherit', cursor: 'pointer' }}
+              aria-expanded={mobileAboutOpen}
+              aria-controls="mobile-about-sub"
+              onClick={() => setMobileAboutOpen((prev) => !prev)}
+            >
+              <span>About Us</span>
+              <span aria-hidden="true">▾</span>
+            </button>
+            <ul id="mobile-about-sub" className={`nav-mobile-sub${mobileAboutOpen ? ' open' : ''}`}>
+              <li><Link to="/about#our-story">Our Story</Link></li>
+              <li><Link to="/about#our-approach">Our Approach</Link></li>
+              <li><Link to="/about#our-board">Our Board</Link></li>
+            </ul>
+          </li>
+          <li><Link to="/blog" className={`nav-mobile-link${isActive('/blog') ? ' active' : ''}`}>Blog</Link></li>
+          <li style={{ padding: '10px 16px' }}>
+            <Link to="/contact" className="btn btn-primary btn-sm" style={{ width: '100%', justifyContent: 'center', textDecoration: 'none' }}>
+              Contact Us
+            </Link>
+          </li>
+        </ul>
+      </nav>
 
       <main id="main-content">{children}</main>
 
@@ -261,7 +261,7 @@ export default function Layout({ children }) {
                 <li><Link to="/">Home</Link></li>
                 <li><Link to="/for-individuals">For Individuals</Link></li>
                 <li><Link to="/for-businesses">For Businesses</Link></li>
-                <li><Link to="/educational-institutions">Educational Institutions</Link></li>
+                <li><Link to="/educational-institutions">For Institutions</Link></li>
               </ul>
             </div>
             <div>

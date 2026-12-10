@@ -13,7 +13,6 @@ const IN_PAGE_LINKS = [
   { id: 'team-effectiveness', label: 'Team Effectiveness', icon: 'users' },
   { id: 'frontline-training', label: 'Frontline Training', icon: 'award' },
   { id: 'csr-social-impact', label: 'CSR Impact', icon: 'globe' },
-  { id: 'how-we-work', label: 'How We Work', icon: 'layers' },
 ];
 
 function TabIcon({ name }) {
@@ -103,11 +102,6 @@ export default function LeadershipPage() {
       {/* Page Intro */}
       <section className="page-hero page-hero-service" id="top">
         <div className="container">
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link to="/">Home</Link> <span aria-hidden="true">/</span>
-            <span aria-current="page">For Businesses</span>
-          </nav>
-          <span className="eyebrow eyebrow-gold">For Businesses</span>
           <h1>Resourceful Leaders, Resilient Teams &amp; Clearer Workplaces</h1>
           <p className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 0, fontSize: '1.05rem', color: 'var(--color-charcoal)' }}>
             Organisations perform best when their people are resourceful, resilient and clear. Arivu combines psychotherapy, coaching and training to build leaders and teams who are well, not just productive. Every programme is designed around your people and your context.

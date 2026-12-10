@@ -12,11 +12,6 @@ export default function BlogPostPage() {
 
       <section className="page-hero">
         <div className="container max-w-narrow">
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link to="/">Home</Link> <span aria-hidden="true">/</span>
-            <Link to="/blog">Blog</Link> <span aria-hidden="true">/</span>
-            <span aria-current="page">Article</span>
-          </nav>
           <span className="tag">Self-Awareness · 4 min read</span>
           <h1>What It Means to See, Feel, and Shine</h1>
           <p style={{ marginBottom: 0 }}>Published on <time dateTime="2026-02-15">February 15, 2026</time> · By Jayanthi R Prasad</p>

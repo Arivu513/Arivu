@@ -7,10 +7,15 @@ import { submitToServer } from '../data/apiSync';
 
 export default function WorkshopsPage() {
   const [{ upcoming: upcomingEvents, autoMovedPast }] = useState(() => getClassifiedEvents());
+  const [expandedIds, setExpandedIds] = useState({});
   const [lightboxItem, setLightboxItem] = useState(null);
   const [newsEmail, setNewsEmail] = useState('');
   const [newsError, setNewsError] = useState('');
   const [newsDone, setNewsDone] = useState(false);
+
+  const toggleExpand = (id) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   const handleNewsSubmit = (e) => {
     e.preventDefault();
@@ -35,9 +40,6 @@ export default function WorkshopsPage() {
 
       <section className="page-hero">
         <div className="container">
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link to="/">Home</Link> <span aria-hidden="true">/</span> <span aria-current="page">Workshops &amp; Events</span>
-          </nav>
           <h1>Workshops &amp; Events</h1>
           <p className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 0 }}>
             Experiential learning spaces for emotional wellbeing, leadership, parenting, resilience, and community connection.
@@ -50,7 +52,9 @@ export default function WorkshopsPage() {
         <div className="container">
           {upcomingEvents.length > 0 ? (
             <div className="grid grid-2">
-              {upcomingEvents.map((ev) => (
+              {upcomingEvents.map((ev) => {
+                const isExpanded = Boolean(expandedIds[ev.id]);
+                return (
                 <article key={ev.id} className={`card ${ev.cardClass || ''}`} style={{ padding: 0, overflow: 'hidden' }}>
                   <img
                     src={ev.image || '/assets/images/workshop-session.svg'}
@@ -59,43 +63,45 @@ export default function WorkshopsPage() {
                     style={{ width: '100%', height: 220, objectFit: 'cover' }}
                   />
                   <div style={{ padding: 24, display: 'flex', flexDirection: 'column', flex: 1 }}>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
-                      <span className="tag" style={{ marginBottom: 0 }}>{ev.audience}</span>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
                       <span className="tag" style={{ marginBottom: 0, background: 'var(--color-white)' }}>{ev.mode}</span>
-                      {ev.seatsLeft && (
-                        <span className="tag" style={{ marginBottom: 0, background: 'var(--color-gold-100)', color: 'var(--color-gold-600)' }}>
-                          {ev.seatsLeft}
-                        </span>
-                      )}
                     </div>
 
-                    <h3 style={{ marginBottom: 8 }}>{ev.title}</h3>
-                    <p style={{ marginBottom: 6, fontSize: '0.93rem', color: 'var(--color-charcoal)' }}>
+                    <h3 style={{ marginBottom: 12, lineHeight: 1.35 }}>{ev.title}</h3>
+                    <p style={{ marginBottom: 10, fontSize: '0.93rem', lineHeight: 1.65, color: 'var(--color-charcoal)' }}>
                       <strong>Date &amp; Time:</strong> {ev.date} · {ev.time}
                     </p>
-                    <p style={{ marginBottom: 10, fontSize: '0.93rem', color: 'var(--color-charcoal)' }}>
+                    <p style={{ marginBottom: 12, fontSize: '0.93rem', lineHeight: 1.65, color: 'var(--color-charcoal)' }}>
+                      <strong>Venue:</strong>{' '}
                       {ev.mode === 'Offline' ? (
-                        <><strong>Venue:</strong> {ev.venue}</>
+                        ev.venue
+                      ) : ev.meetingLink ? (
+                        <a href={ev.meetingLink} target="_blank" rel="noopener noreferrer">
+                          Online
+                        </a>
                       ) : (
-                        <>
-                          <strong>Meeting Link:</strong>{' '}
-                          <a href={ev.meetingLink} target="_blank" rel="noopener noreferrer">
-                            Join Online Session
-                          </a>
-                        </>
+                        'Online'
                       )}
                     </p>
-                    <p
-                      style={{
-                        display: '-webkit-box',
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: 'vertical',
-                        overflow: 'hidden',
-                        marginBottom: 18,
-                      }}
-                    >
-                      {ev.description}
-                    </p>
+
+                    {ev.description && (
+                      <div style={{ marginBottom: 18 }}>
+                        <button
+                          type="button"
+                          className="testimonial-readmore-btn"
+                          style={{ marginTop: 0, marginBottom: isExpanded ? 10 : 0 }}
+                          aria-expanded={isExpanded}
+                          onClick={() => toggleExpand(ev.id)}
+                        >
+                          {isExpanded ? 'Show Less ↑' : 'Know More →'}
+                        </button>
+                        {isExpanded && (
+                          <p style={{ marginBottom: 0, lineHeight: 1.7 }}>
+                            {ev.description}
+                          </p>
+                        )}
+                      </div>
+                    )}
 
                     <Link
                       to="/contact"
@@ -106,7 +112,8 @@ export default function WorkshopsPage() {
                     </Link>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <div className="card bg-cream text-center" style={{ padding: '36px 24px' }}>
@@ -118,24 +125,6 @@ export default function WorkshopsPage() {
               </a>
             </div>
           )}
-        </div>
-      </section>
-
-      {/* 2. Host a Workshop */}
-      <section className="section-sm bg-sage-soft">
-        <div className="container">
-          <div className="card card-sage" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 20 }}>
-            <div style={{ flex: '1 1 520px' }}>
-              <span className="eyebrow">For Businesses &amp; Institutions</span>
-              <h2 style={{ marginBottom: 8 }}>Host a Workshop</h2>
-              <p style={{ marginBottom: 0, color: 'var(--color-charcoal)' }}>
-                Looking to organise a tailored workshop, leadership session, or student camp for your organisation or campus?
-              </p>
-            </div>
-            <Link to="/for-businesses#business-enquiry" className="btn btn-primary">
-              Enquire to Host a Workshop
-            </Link>
-          </div>
         </div>
       </section>
 
@@ -176,7 +165,7 @@ export default function WorkshopsPage() {
         </div>
       </section>
 
-      {/* 6. Stay Informed */}
+      {/* 6. Stay Informed (Hidden — uncomment below to restore)
       <section className="section bg-white" id="stay-informed">
         <div className="container max-w-narrow">
           <div className="form-card text-center">
@@ -209,6 +198,7 @@ export default function WorkshopsPage() {
           </div>
         </div>
       </section>
+      */}
 
       <Lightbox item={lightboxItem} onClose={() => setLightboxItem(null)} />
     </>

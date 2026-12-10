@@ -73,11 +73,10 @@ export default function AboutPage() {
       {/* Section 1: Who We Are */}
       <section className="page-hero">
         <div className="container">
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link to="/">Home</Link> <span aria-hidden="true">/</span> <span aria-current="page">About Us</span>
-          </nav>
-          <span className="eyebrow eyebrow-gold">Who We Are</span>
-          <h1>A Team Dedicated to Clarity, Healing &amp; Human Growth</h1>
+          <h1>
+            <span style={{ display: 'block' }}>A Team Dedicated to Clarity,</span>
+            <span style={{ display: 'block' }}>Healing &amp; Human Growth</span>
+          </h1>
           <p className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 0, fontSize: '1.08rem', color: 'var(--color-charcoal)' }}>
             Arivu is a team of mental health professionals, coaches and trainers serving organisations and individuals from Bengaluru. Rooted in clinical depth and human warmth, our mission is to make evidence-based psychotherapy, leadership coaching, and practical wellbeing training accessible to people, families, schools, and workplaces.
           </p>
@@ -94,18 +93,35 @@ export default function AboutPage() {
           </div>
           <div className="grid grid-3">
             <article className="card card-sage">
+              <div className="card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </div>
               <h3>See with awareness</h3>
               <p className="text-justify" style={{ marginBottom: 0 }}>
                 Lasting change starts when we pause and look at our thoughts, patterns, and relationships honestly and kindly. Seeing clearly helps us step out of autopilot and understand what truly needs care.
               </p>
             </article>
             <article className="card card-lavender">
+              <div className="card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+              </div>
               <h3>Feel with love</h3>
               <p className="text-justify" style={{ marginBottom: 0 }}>
                 Healing happens when every emotion—grief, fear, anger, or vulnerability—is met without shame or judgment. When we feel safely, emotional tension softens and self-regulation becomes possible.
               </p>
             </article>
             <article className="card card-gold">
+              <div className="card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+              </div>
               <h3>Shine with joy</h3>
               <p className="text-justify" style={{ marginBottom: 0 }}>
                 As awareness and healing take root, people naturally grow into steadier, more purposeful versions of themselves—bringing calm, clarity, and warmth into their homes, schools, and workplaces.

@@ -19,9 +19,6 @@ export default function BlogPage() {
 
       <section className="page-hero">
         <div className="container">
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link to="/">Home</Link> <span aria-hidden="true">/</span> <span aria-current="page">Blog / My Story</span>
-          </nav>
           <h1>Blog &amp; My Story</h1>
           <p className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 0 }}>
             Personal reflections, clinical insights, and practical tools—read full essays on our Substack.
