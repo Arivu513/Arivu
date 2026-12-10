@@ -51,7 +51,7 @@ export default function AboutPage() {
   const [credentials] = useState(() => getCredentials());
   const [carouselOffset, setCarouselOffset] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [expandedIds, setExpandedIds] = useState({});
+  const [expandedId, setExpandedId] = useState(null);
 
   useEffect(() => {
     if (location.hash) {
@@ -63,7 +63,7 @@ export default function AboutPage() {
   }, [location.hash]);
 
   const toggleBio = (key) => {
-    setExpandedIds((prev) => ({ ...prev, [key]: !prev[key] }));
+    setExpandedId((prev) => (prev === key ? null : key));
   };
 
   useEffect(() => {
@@ -205,100 +205,109 @@ export default function AboutPage() {
             <p>Each member brings specialised clinical, educational, or leadership experience to our shared practice.</p>
           </div>
 
-          <div
-            className="grid grid-2"
-            style={{ alignItems: Object.values(expandedIds).some(Boolean) ? 'start' : 'stretch' }}
-          >
-            {teamMembers.map((member) => {
-              const memberKey = member.id || member.name;
-              const isOpen = Boolean(expandedIds[memberKey]);
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            {Array.from({ length: Math.ceil(teamMembers.length / 2) }, (_, rowIdx) => {
+              const rowMembers = teamMembers.slice(rowIdx * 2, rowIdx * 2 + 2);
+              const rowHasOpen = rowMembers.some((m) => (m.id || m.name) === expandedId);
               return (
-                <article key={memberKey} className="card">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
-                    <img
-                      src={member.photo}
-                      alt={member.name}
-                      loading="lazy"
-                      width="88"
-                      height="88"
-                      style={{ width: 80, height: 80, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--color-sage-200)', flexShrink: 0 }}
-                    />
-                    <div>
-                      <h3 style={{ fontSize: '1.2rem', marginBottom: 4 }}>{member.name}</h3>
-                      <p style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--color-sage-700)', marginBottom: 0 }}>
-                        {member.role}
-                      </p>
-                    </div>
-                  </div>
+                <div
+                  key={rowIdx}
+                  className="grid grid-2"
+                  style={{ alignItems: rowHasOpen ? 'start' : 'stretch' }}
+                >
+                  {rowMembers.map((member) => {
+                    const memberKey = member.id || member.name;
+                    const isOpen = expandedId === memberKey;
+                    return (
+                      <article key={memberKey} className="card">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16 }}>
+                          <img
+                            src={member.photo}
+                            alt={member.name}
+                            loading="lazy"
+                            width="88"
+                            height="88"
+                            style={{ width: 80, height: 80, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--color-sage-200)', flexShrink: 0 }}
+                          />
+                          <div>
+                            <h3 style={{ fontSize: '1.2rem', marginBottom: 4 }}>{member.name}</h3>
+                            <p style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--color-sage-700)', marginBottom: 0 }}>
+                              {member.role}
+                            </p>
+                          </div>
+                        </div>
 
-                  {(member.description || member.specialisations) && (
-                    <p className="text-justify" style={{ fontSize: '0.94rem', marginBottom: 14 }}>
-                      {renderSafeRichText(member.description || member.specialisations)}
-                    </p>
-                  )}
-
-                  {(member.bio || member.linkedinUrl) && (
-                    <div style={{ marginTop: 'auto' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-                        {member.bio && (
-                          <button
-                            type="button"
-                            className="card-footer-link"
-                            aria-expanded={isOpen}
-                            onClick={() => toggleBio(memberKey)}
-                            style={{
-                              background: 'none',
-                              border: 'none',
-                              padding: 0,
-                              margin: 0,
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: 4,
-                              lineHeight: 1,
-                              fontFamily: 'inherit',
-                              fontSize: '0.92rem',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            {isOpen ? 'Show Less ↑' : 'Know More →'}
-                          </button>
+                        {(member.description || member.specialisations) && (
+                          <p className="text-justify" style={{ fontSize: '0.94rem', marginBottom: 14 }}>
+                            {renderSafeRichText(member.description || member.specialisations)}
+                          </p>
                         )}
-                        {member.linkedinUrl && (
-                          <a
-                            href={member.linkedinUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`${member.name} on LinkedIn`}
-                            title="LinkedIn Profile"
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              width: 24,
-                              height: 24,
-                              textDecoration: 'none',
-                              flexShrink: 0,
-                            }}
-                          >
-                            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-                              <rect width="24" height="24" rx="4" fill="#0A66C2" />
-                              <path
-                                fill="#FFFFFF"
-                                d="M7.5 9.5H5v9h2.5v-9zM6.25 5.25a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM19 13.25c0-2.6-1.4-3.95-3.45-3.95-1.55 0-2.25.85-2.65 1.45V9.5H10.5v9H13v-4.8c0-1.25.25-2.45 1.8-2.45 1.5 0 1.55 1.4 1.55 2.55v4.7H19v-5.25z"
-                              />
-                            </svg>
-                          </a>
-                        )}
-                      </div>
 
-                      {isOpen && member.bio && (
-                        <p className="text-justify" style={{ fontSize: '0.92rem', marginTop: 12, marginBottom: 0 }}>
-                          {renderSafeRichText(member.bio)}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </article>
+                        {(member.bio || member.linkedinUrl) && (
+                          <div style={{ marginTop: 'auto' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+                              {member.bio && (
+                                <button
+                                  type="button"
+                                  className="card-footer-link"
+                                  aria-expanded={isOpen}
+                                  onClick={() => toggleBio(memberKey)}
+                                  style={{
+                                    background: 'none',
+                                    border: 'none',
+                                    padding: 0,
+                                    margin: 0,
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: 4,
+                                    lineHeight: 1,
+                                    fontFamily: 'inherit',
+                                    fontSize: '0.92rem',
+                                    cursor: 'pointer',
+                                  }}
+                                >
+                                  {isOpen ? 'Show Less ↑' : 'Know More →'}
+                                </button>
+                              )}
+                              {member.linkedinUrl && (
+                                <a
+                                  href={member.linkedinUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={`${member.name} on LinkedIn`}
+                                  title="LinkedIn Profile"
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    width: 24,
+                                    height: 24,
+                                    textDecoration: 'none',
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect width="24" height="24" rx="4" fill="#0A66C2" />
+                                    <path
+                                      fill="#FFFFFF"
+                                      d="M7.5 9.5H5v9h2.5v-9zM6.25 5.25a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM19 13.25c0-2.6-1.4-3.95-3.45-3.95-1.55 0-2.25.85-2.65 1.45V9.5H10.5v9H13v-4.8c0-1.25.25-2.45 1.8-2.45 1.5 0 1.55 1.4 1.55 2.55v4.7H19v-5.25z"
+                                    />
+                                  </svg>
+                                </a>
+                              )}
+                            </div>
+
+                            {isOpen && member.bio && (
+                              <p className="text-justify" style={{ fontSize: '0.92rem', marginTop: 12, marginBottom: 0 }}>
+                                {renderSafeRichText(member.bio)}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
               );
             })}
           </div>
