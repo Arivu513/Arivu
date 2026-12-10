@@ -966,7 +966,7 @@ export default function AdminPage() {
 
                     <div className="grid grid-2" style={{ alignItems: 'start', gap: 32 }}>
                       <div className="form-card">
-                        <h3>{editingId ? 'Edit Upcoming Workshop' : 'Add Upcoming Workshop'}</h3>
+                        <h3>{editingId ? 'Edit Upcoming Workshop & Event' : 'Add Upcoming Workshop & Event'}</h3>
                         <form onSubmit={handleSaveEvent} className="form-grid" noValidate>
                           <div className="form-group">
                             <label className="form-label" htmlFor="ev-title">Title *</label>

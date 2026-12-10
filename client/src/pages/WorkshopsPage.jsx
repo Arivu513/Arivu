@@ -50,6 +50,10 @@ export default function WorkshopsPage() {
       {/* 1. Upcoming Events (2 columns per row, managed via /admin) */}
       <section className="section bg-white">
         <div className="container">
+          <div className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 32 }}>
+            <span className="eyebrow">Upcoming</span>
+            <h2>Upcoming Workshops &amp; Events</h2>
+          </div>
           {upcomingEvents.length > 0 ? (
             <div className="grid grid-2">
               {upcomingEvents.map((ev) => {
@@ -65,23 +69,27 @@ export default function WorkshopsPage() {
                   <div style={{ padding: 24, display: 'flex', flexDirection: 'column', flex: 1 }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
                       <span className="tag" style={{ marginBottom: 0, background: 'var(--color-white)' }}>{ev.mode}</span>
+                      <span className="tag" style={{ marginBottom: 0 }}>{ev.date} · {ev.time}</span>
                     </div>
 
                     <h3 style={{ marginBottom: 12, lineHeight: 1.35 }}>{ev.title}</h3>
-                    <p style={{ marginBottom: 10, fontSize: '0.93rem', lineHeight: 1.65, color: 'var(--color-charcoal)' }}>
-                      <strong>Date &amp; Time:</strong> {ev.date} · {ev.time}
-                    </p>
-                    <p style={{ marginBottom: 12, fontSize: '0.93rem', lineHeight: 1.65, color: 'var(--color-charcoal)' }}>
-                      <strong>Venue:</strong>{' '}
-                      {ev.mode === 'Offline' ? (
-                        ev.venue
-                      ) : ev.meetingLink ? (
-                        <a href={ev.meetingLink} target="_blank" rel="noopener noreferrer">
-                          Online
-                        </a>
-                      ) : (
-                        'Online'
-                      )}
+                    <hr style={{ border: 0, borderTop: '1px solid rgba(0, 0, 0, 0.08)', margin: '0 0 12px' }} />
+                    <p style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: 12, fontSize: '0.93rem', lineHeight: 1.65, color: 'var(--color-charcoal)' }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: 4, color: 'var(--color-sage-700)' }}>
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                        <circle cx="12" cy="10" r="3" />
+                      </svg>
+                      <span>
+                        {ev.mode === 'Offline' ? (
+                          ev.venue
+                        ) : ev.meetingLink ? (
+                          <a href={ev.meetingLink} target="_blank" rel="noopener noreferrer">
+                            Online
+                          </a>
+                        ) : (
+                          'Online'
+                        )}
+                      </span>
                     </p>
 
                     {ev.description && (

@@ -33,8 +33,13 @@ export default function EducationalInstitutionsPage() {
       <section className="page-hero page-hero-service">
         <div className="container">
           <h1>Institution Programs</h1>
-          <p className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 0 }}>
-            Healthy learning environments begin with emotionally supported students, empowered educators, and aware parents. Arivu partners with schools and colleges to build psychologically safe, resilient campuses.
+          <p style={{ marginLeft: 0, marginBottom: 0 }}>
+            <span style={{ display: 'block' }}>
+              Healthy learning environments begin with emotionally supported students, empowered educators, and aware parents.
+            </span>
+            <span style={{ display: 'block' }}>
+              Arivu partners with schools and colleges to build psychologically safe, resilient campuses.
+            </span>
           </p>
 
           <Link to="/contact" className="btn btn-primary" style={{ marginTop: 24 }}>

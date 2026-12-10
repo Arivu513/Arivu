@@ -13,7 +13,7 @@ export default function ContactPage() {
         <div className="container">
           <h1>Contact Us</h1>
           <p className="max-w-narrow" style={{ marginLeft: 0, marginBottom: 0 }}>
-            Reach out directly via Email or WhatsApp, or visit our centre in JP Nagar, Bengaluru—we are here to help.
+            Reach out directly via Email or WhatsApp, or visit our centre in JP Nagar, Bengaluru.
           </p>
         </div>
       </section>

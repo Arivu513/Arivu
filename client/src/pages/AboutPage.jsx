@@ -245,8 +245,8 @@ export default function AboutPage() {
 
                         {(member.bio || member.linkedinUrl) && (
                           <div style={{ marginTop: 'auto' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-                              {member.bio && (
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
+                              {member.bio ? (
                                 <button
                                   type="button"
                                   className="card-footer-link"
@@ -268,25 +268,30 @@ export default function AboutPage() {
                                 >
                                   {isOpen ? 'Show Less ↑' : 'Know More →'}
                                 </button>
+                              ) : (
+                                <span />
                               )}
                               {member.linkedinUrl && (
                                 <a
                                   href={member.linkedinUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  aria-label={`${member.name} on LinkedIn`}
-                                  title="LinkedIn Profile"
+                                  aria-label={`Connect with ${member.name} on LinkedIn`}
+                                  title="Connect on LinkedIn"
                                   style={{
                                     display: 'inline-flex',
                                     alignItems: 'center',
-                                    justifyContent: 'center',
-                                    width: 24,
-                                    height: 24,
+                                    gap: 6,
                                     textDecoration: 'none',
+                                    fontSize: '0.86rem',
+                                    fontWeight: 600,
+                                    color: '#0A66C2',
+                                    lineHeight: 1,
                                     flexShrink: 0,
                                   }}
                                 >
-                                  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                                  <span>Connect on</span>
+                                  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
                                     <rect width="24" height="24" rx="4" fill="#0A66C2" />
                                     <path
                                       fill="#FFFFFF"

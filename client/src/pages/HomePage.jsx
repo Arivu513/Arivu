@@ -157,21 +157,27 @@ export default function HomePage() {
                   />
                   <div style={{ flex: '1 1 420px', padding: 28, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 24 }}>
                     <div style={{ flex: '1 1 320px' }}>
-                      <h2 style={{ marginBottom: 8 }}>{visibleEvents[0].title}</h2>
-                      <p style={{ marginBottom: 6, fontWeight: 500, color: 'var(--color-charcoal)' }}>
-                        <strong>Date &amp; Time:</strong> {visibleEvents[0].date} · {visibleEvents[0].time}
-                      </p>
-                      <p style={{ marginBottom: 8, fontWeight: 500, color: 'var(--color-charcoal)' }}>
-                        <strong>Venue:</strong>{' '}
-                        {visibleEvents[0].mode === 'Offline' ? (
-                          visibleEvents[0].venue
-                        ) : visibleEvents[0].meetingLink ? (
-                          <a href={visibleEvents[0].meetingLink} target="_blank" rel="noopener noreferrer">
-                            Online
-                          </a>
-                        ) : (
-                          'Online'
-                        )}
+                      <span className="tag" style={{ marginBottom: 10 }}>
+                        {visibleEvents[0].date} · {visibleEvents[0].time}
+                      </span>
+                      <h2 style={{ marginBottom: 12 }}>{visibleEvents[0].title}</h2>
+                      <hr style={{ border: 0, borderTop: '1px solid rgba(0, 0, 0, 0.08)', margin: '0 0 12px' }} />
+                      <p style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: 12, fontWeight: 500, color: 'var(--color-charcoal)' }}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: 4, color: 'var(--color-sage-700)' }}>
+                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                          <circle cx="12" cy="10" r="3" />
+                        </svg>
+                        <span>
+                          {visibleEvents[0].mode === 'Offline' ? (
+                            visibleEvents[0].venue
+                          ) : visibleEvents[0].meetingLink ? (
+                            <a href={visibleEvents[0].meetingLink} target="_blank" rel="noopener noreferrer">
+                              Online
+                            </a>
+                          ) : (
+                            'Online'
+                          )}
+                        </span>
                       </p>
                       <p style={{ marginBottom: 0 }}>{visibleEvents[0].description}</p>
                     </div>
@@ -194,21 +200,27 @@ export default function HomePage() {
                         style={{ width: '100%', height: 190, objectFit: 'cover' }}
                       />
                       <div style={{ padding: 24, display: 'flex', flexDirection: 'column', flex: 1 }}>
-                        <h3 style={{ marginBottom: 8 }}>{ev.title}</h3>
-                        <p style={{ marginBottom: 6, fontSize: '0.92rem', color: 'var(--color-charcoal)' }}>
-                          <strong>Date &amp; Time:</strong> {ev.date} · {ev.time}
-                        </p>
-                        <p style={{ marginBottom: 10, fontSize: '0.92rem', color: 'var(--color-charcoal)' }}>
-                          <strong>Venue:</strong>{' '}
-                          {ev.mode === 'Offline' ? (
-                            ev.venue
-                          ) : ev.meetingLink ? (
-                            <a href={ev.meetingLink} target="_blank" rel="noopener noreferrer">
-                              Online
-                            </a>
-                          ) : (
-                            'Online'
-                          )}
+                        <span className="tag" style={{ marginBottom: 12, alignSelf: 'flex-start' }}>
+                          {ev.date} · {ev.time}
+                        </span>
+                        <h3 style={{ marginBottom: 12 }}>{ev.title}</h3>
+                        <hr style={{ border: 0, borderTop: '1px solid rgba(0, 0, 0, 0.08)', margin: '0 0 12px' }} />
+                        <p style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: 12, fontSize: '0.92rem', color: 'var(--color-charcoal)' }}>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: 3, color: 'var(--color-sage-700)' }}>
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                            <circle cx="12" cy="10" r="3" />
+                          </svg>
+                          <span>
+                            {ev.mode === 'Offline' ? (
+                              ev.venue
+                            ) : ev.meetingLink ? (
+                              <a href={ev.meetingLink} target="_blank" rel="noopener noreferrer">
+                                Online
+                              </a>
+                            ) : (
+                              'Online'
+                            )}
+                          </span>
                         </p>
                         <p style={{ marginBottom: 18 }}>{ev.description}</p>
                         <Link to="/contact" className="btn btn-primary btn-sm" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>
@@ -232,9 +244,13 @@ export default function HomePage() {
       {/* 5. About & Credentials */}
       <section className="section bg-cream">
         <div className="container">
-          <div className="max-w-narrow text-center">
+          <div className="text-center">
             <span className="eyebrow"> About Arivu</span>
-            <h2>A Safe, Compassionate Space for Lasting Change</h2>
+            <h2 style={{ fontSize: 'clamp(1.6rem, 2.7vw, 2.35rem)' }}>
+              A Safe, Compassionate Space for Lasting Transformation
+            </h2>
+          </div>
+          <div className="max-w-narrow text-center">
             <div className="sunrise-divider" aria-hidden="true">☀️</div>
             <p className="text-justify" style={{ fontSize: '1.07rem', color: 'var(--color-charcoal)' }}>
               As a mental health professional with 10+ years of experience, my practice is built on the principles of psychotherapy, a collaborative journey to help individuals navigate life's challenges, gain deeper self-awareness and cultivate meaningful personal growth.
