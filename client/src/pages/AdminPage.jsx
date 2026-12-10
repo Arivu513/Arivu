@@ -76,11 +76,9 @@ const EMPTY_EXPERT = {
   name: '',
   role: '',
   photo: '/assets/images/jayanthi-portrait.svg',
-  qualifications: '',
-  specialisations: '',
-  languages: '',
-  tags: ['Individuals'],
+  description: '',
   bio: '',
+  linkedinUrl: '',
 };
 
 const EMPTY_CREDENTIAL = {
@@ -474,8 +472,8 @@ export default function AdminPage() {
   /* --- Our Board Handlers --- */
   const handleSaveExpert = (e) => {
     e.preventDefault();
-    if (!expertForm.name.trim() || !expertForm.role.trim() || !expertForm.specialisations.trim()) {
-      setExpertError('Please fill in Name, Role, and Specialisations.');
+    if (!expertForm.name.trim() || !expertForm.role.trim() || !expertForm.description.trim()) {
+      setExpertError('Please fill in Name, Role, and Description.');
       return;
     }
 
@@ -492,7 +490,11 @@ export default function AdminPage() {
 
   const handleEditExpert = (member) => {
     setEditingExpertId(member.id);
-    setExpertForm({ ...EMPTY_EXPERT, ...member });
+    setExpertForm({
+      ...EMPTY_EXPERT,
+      ...member,
+      description: member.description || member.specialisations || '',
+    });
     setExpertError('');
   };
 
@@ -1107,20 +1109,16 @@ export default function AdminPage() {
                             <input type="file" accept="image/*" onChange={(e) => readFileAsDataUrl(e.target.files?.[0], (url) => setExpertForm((p) => ({ ...p, photo: url })))} style={{ marginTop: 6, fontSize: '0.88rem' }} />
                           </div>
                           <div className="form-group">
-                            <label className="form-label" htmlFor="exp-qual">Qualifications &amp; Certifications</label>
-                            <input id="exp-qual" type="text" className="form-control" value={expertForm.qualifications} onChange={(e) => setExpertForm({ ...expertForm, qualifications: e.target.value })} />
+                            <label className="form-label" htmlFor="exp-desc">Description *</label>
+                            <textarea id="exp-desc" rows="3" className="form-control" value={expertForm.description} onChange={(e) => setExpertForm({ ...expertForm, description: e.target.value })} placeholder="Short overview visible on the card..." />
                           </div>
                           <div className="form-group">
-                            <label className="form-label" htmlFor="exp-spec">Specialisations *</label>
-                            <input id="exp-spec" type="text" className="form-control" value={expertForm.specialisations} onChange={(e) => setExpertForm({ ...expertForm, specialisations: e.target.value })} />
+                            <label className="form-label" htmlFor="exp-bio">Know More Description (Optional)</label>
+                            <textarea id="exp-bio" rows="4" className="form-control" value={expertForm.bio} onChange={(e) => setExpertForm({ ...expertForm, bio: e.target.value })} placeholder="Expanded details (supports <b>bold</b>, <br>, and new lines)..." />
                           </div>
                           <div className="form-group">
-                            <label className="form-label" htmlFor="exp-lang">Languages</label>
-                            <input id="exp-lang" type="text" className="form-control" value={expertForm.languages} onChange={(e) => setExpertForm({ ...expertForm, languages: e.target.value })} />
-                          </div>
-                          <div className="form-group">
-                            <label className="form-label" htmlFor="exp-bio">Short Bio (Optional)</label>
-                            <textarea id="exp-bio" rows="4" className="form-control" value={expertForm.bio} onChange={(e) => setExpertForm({ ...expertForm, bio: e.target.value })} />
+                            <label className="form-label" htmlFor="exp-linkedin">LinkedIn Profile URL (Optional)</label>
+                            <input id="exp-linkedin" type="url" className="form-control" value={expertForm.linkedinUrl} onChange={(e) => setExpertForm({ ...expertForm, linkedinUrl: e.target.value })} placeholder="https://www.linkedin.com/in/..." />
                           </div>
                           {expertError && <span className="form-error visible">{expertError}</span>}
                           <div className="btn-group">

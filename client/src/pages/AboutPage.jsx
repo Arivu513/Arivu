@@ -28,6 +28,23 @@ const APPROACH_METHODS = [
   },
 ];
 
+function renderSafeRichText(text) {
+  if (!text) return null;
+  const normalized = String(text).replace(/<br\s*\/?>/gi, '\n');
+  const tokenRegex = /(<b>[\s\S]*?<\/b>|<strong>[\s\S]*?<\/strong>|\n)/gi;
+  const parts = normalized.split(tokenRegex);
+
+  return parts.map((part, idx) => {
+    if (!part) return null;
+    if (part === '\n') return <br key={idx} />;
+    const boldMatch = part.match(/^<(?:b|strong)>([\s\S]*?)<\/(?:b|strong)>$/i);
+    if (boldMatch) {
+      return <strong key={idx}>{boldMatch[1]}</strong>;
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
 export default function AboutPage() {
   const location = useLocation();
   const [teamMembers] = useState(() => getTeamMembers());
@@ -188,7 +205,10 @@ export default function AboutPage() {
             <p>Each member brings specialised clinical, educational, or leadership experience to our shared practice.</p>
           </div>
 
-          <div className="grid grid-2">
+          <div
+            className="grid grid-2"
+            style={{ alignItems: Object.values(expandedIds).some(Boolean) ? 'start' : 'stretch' }}
+          >
             {teamMembers.map((member) => {
               const memberKey = member.id || member.name;
               const isOpen = Boolean(expandedIds[memberKey]);
@@ -211,42 +231,69 @@ export default function AboutPage() {
                     </div>
                   </div>
 
-                  {member.qualifications && (
-                    <p style={{ fontSize: '0.88rem', marginBottom: 8 }}>
-                      <strong>Qualifications &amp; Certifications:</strong> {member.qualifications}
-                    </p>
-                  )}
-                  <p style={{ fontSize: '0.88rem', marginBottom: 8 }}>
-                    <strong>Specialisations:</strong> {member.specialisations}
-                  </p>
-                  {member.languages && (
-                    <p style={{ fontSize: '0.88rem', marginBottom: 12 }}>
-                      <strong>Languages:</strong> {member.languages}
+                  {(member.description || member.specialisations) && (
+                    <p className="text-justify" style={{ fontSize: '0.94rem', marginBottom: 14 }}>
+                      {renderSafeRichText(member.description || member.specialisations)}
                     </p>
                   )}
 
-                  {member.bio && (
+                  {(member.bio || member.linkedinUrl) && (
                     <div style={{ marginTop: 'auto' }}>
-                      <button
-                        type="button"
-                        className="card-footer-link"
-                        aria-expanded={isOpen}
-                        onClick={() => toggleBio(memberKey)}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          padding: 0,
-                          fontFamily: 'inherit',
-                          fontSize: '0.92rem',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {isOpen ? 'Show Less ↑' : 'Read More →'}
-                      </button>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+                        {member.bio && (
+                          <button
+                            type="button"
+                            className="card-footer-link"
+                            aria-expanded={isOpen}
+                            onClick={() => toggleBio(memberKey)}
+                            style={{
+                              background: 'none',
+                              border: 'none',
+                              padding: 0,
+                              margin: 0,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 4,
+                              lineHeight: 1,
+                              fontFamily: 'inherit',
+                              fontSize: '0.92rem',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {isOpen ? 'Show Less ↑' : 'Know More →'}
+                          </button>
+                        )}
+                        {member.linkedinUrl && (
+                          <a
+                            href={member.linkedinUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${member.name} on LinkedIn`}
+                            title="LinkedIn Profile"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: 24,
+                              height: 24,
+                              textDecoration: 'none',
+                              flexShrink: 0,
+                            }}
+                          >
+                            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                              <rect width="24" height="24" rx="4" fill="#0A66C2" />
+                              <path
+                                fill="#FFFFFF"
+                                d="M7.5 9.5H5v9h2.5v-9zM6.25 5.25a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM19 13.25c0-2.6-1.4-3.95-3.45-3.95-1.55 0-2.25.85-2.65 1.45V9.5H10.5v9H13v-4.8c0-1.25.25-2.45 1.8-2.45 1.5 0 1.55 1.4 1.55 2.55v4.7H19v-5.25z"
+                              />
+                            </svg>
+                          </a>
+                        )}
+                      </div>
 
-                      {isOpen && (
+                      {isOpen && member.bio && (
                         <p className="text-justify" style={{ fontSize: '0.92rem', marginTop: 12, marginBottom: 0 }}>
-                          {member.bio}
+                          {renderSafeRichText(member.bio)}
                         </p>
                       )}
                     </div>

@@ -8,11 +8,9 @@ export const DEFAULT_TEAM_MEMBERS = [
     name: 'Jayanthi R Prasad',
     role: 'Founder & Lead Psychotherapist',
     photo: '/assets/images/jayanthi-portrait.svg',
-    qualifications: 'M.Sc. Counselling Psychology · ICF Coaching Methodology',
-    specialisations:
-      'Psychotherapy, Trauma & Emotional Healing, Teacher & Leadership Training (NLP, Psychodrama, Transactional Analysis)',
-    languages: 'English, Kannada, Hindi',
-    tags: ['Businesses', 'Individuals'],
+    description:
+      'Psychotherapy, Trauma & Emotional Healing, Teacher & Leadership Training (NLP, Psychodrama, Transactional Analysis).',
+    linkedinUrl: '',
     bio: 'A seasoned psychotherapist, educator, and trainer in mental health, coaching, and personal development with more than a decade of experience. Jayanthi has trained over 5,000 teachers across South India, serves as a consultant to M.S. Ramaiah Institutions, and integrates NLP, Psychodrama, and Transactional Analysis to help individuals and leaders create grounded, lasting change.',
   },
   {
@@ -20,10 +18,8 @@ export const DEFAULT_TEAM_MEMBERS = [
     name: 'Counselling Psychologist',
     role: 'Individual & Young Adult Therapist',
     photo: '/assets/images/jayanthi-portrait.svg',
-    qualifications: 'M.Sc. Counselling Psychology · Trauma-Informed Care',
-    specialisations: 'Anxiety, Stress Management, Young Adults & Workplace Wellbeing',
-    languages: 'English, Kannada, Hindi',
-    tags: ['Individuals', 'Businesses'],
+    description: 'Anxiety, Stress Management, Young Adults & Workplace Wellbeing.',
+    linkedinUrl: '',
     bio: 'Supports adults and young professionals navigating anxiety, burnout, life transitions, and interpersonal challenges with evidence-based psychotherapy and practical emotional regulation tools.',
   },
   {
@@ -31,10 +27,8 @@ export const DEFAULT_TEAM_MEMBERS = [
     name: 'Child & Family Specialist',
     role: 'Child, Adolescent & Family Counsellor',
     photo: '/assets/images/jayanthi-portrait.svg',
-    qualifications: 'M.Sc. Psychology · Child & Adolescent Guidance',
-    specialisations: 'Children, Teens, Parenting, Learning & School Support',
-    languages: 'English, Kannada',
-    tags: ['Individuals'],
+    description: 'Children, Teens, Parenting, Learning & School Support.',
+    linkedinUrl: '',
     bio: 'Works closely with children, adolescents, and parents on emotional confidence, study skills, family communication, and managing academic or developmental transitions.',
   },
   {
@@ -42,10 +36,8 @@ export const DEFAULT_TEAM_MEMBERS = [
     name: 'Leadership & Workplace Trainer',
     role: 'Organisational Coach & Facilitator',
     photo: '/assets/images/jayanthi-portrait.svg',
-    qualifications: 'Behavioural Training & Coaching Certification',
-    specialisations: 'Team Effectiveness, Frontline Training & Workplace Resilience',
-    languages: 'English, Hindi',
-    tags: ['Businesses'],
+    description: 'Team Effectiveness, Frontline Training & Workplace Resilience.',
+    linkedinUrl: '',
     bio: 'Facilitates experiential organisational workshops, frontline soft-skills cohorts, and leadership development programmes focused on communication, morale, and sustainable performance.',
   },
 ];
