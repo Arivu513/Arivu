@@ -1041,7 +1041,6 @@ export default function AdminPage() {
                       <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
                           <h3 style={{ margin: 0 }}>Managed Events ({events.length})</h3>
-                          <button type="button" className="btn btn-secondary btn-sm" onClick={handleResetEvents}>Reset Defaults</button>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                           {events.map((ev, idx) => {
@@ -1133,7 +1132,6 @@ export default function AdminPage() {
                       <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
                           <h3 style={{ margin: 0 }}>Published Board ({experts.length})</h3>
-                          <button type="button" className="btn btn-secondary btn-sm" onClick={handleResetExperts}>Reset Defaults</button>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                           {experts.map((m, idx) => {
@@ -1198,7 +1196,6 @@ export default function AdminPage() {
                       <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
                           <h3 style={{ margin: 0 }}>Published Logos ({credentials.length})</h3>
-                          <button type="button" className="btn btn-secondary btn-sm" onClick={handleResetCreds}>Reset Defaults</button>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                           {credentials.map((item, idx) => {
@@ -1273,7 +1270,6 @@ export default function AdminPage() {
                       <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
                           <h3 style={{ margin: 0 }}>Published Mentions ({newsItems.length})</h3>
-                          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setNewsItems(resetNewsItems())}>Reset Defaults</button>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                           {newsItems.map((n, idx) => {
@@ -1326,7 +1322,6 @@ export default function AdminPage() {
                       <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
                           <h3 style={{ margin: 0 }}>Published Videos ({videos.length})</h3>
-                          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setVideos(resetVideos())}>Reset Defaults</button>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                           {videos.map((v, idx) => {
@@ -1502,7 +1497,6 @@ export default function AdminPage() {
                       <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
                           <h3 style={{ margin: 0 }}>Published Gallery ({galleryItems.length})</h3>
-                          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setGalleryItems(resetGalleryItems())}>Reset Defaults</button>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                           {galleryItems.map((g, idx) => {
@@ -1575,7 +1569,6 @@ export default function AdminPage() {
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
                         <h3 style={{ margin: 0 }}>Published Blog Posts ({blogPosts.length})</h3>
-                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => setBlogPosts(resetBlogPosts())}>Reset Defaults</button>
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                         {blogPosts.map((b, idx) => {
@@ -1702,7 +1695,6 @@ export default function AdminPage() {
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
                         <h3 style={{ margin: 0 }}>Published Resources ({resources.length})</h3>
-                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => setResources(resetResources())}>Reset Defaults</button>
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                         {resources.map((r, idx) => {
@@ -1818,9 +1810,6 @@ export default function AdminPage() {
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                         <h3 style={{ marginBottom: 0 }}>Published Testimonials ({testimonials.length})</h3>
-                        <button type="button" className="btn btn-secondary btn-sm" onClick={handleResetTestimonials}>
-                          Reset Defaults
-                        </button>
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                         {testimonials.map((t, idx) => {
