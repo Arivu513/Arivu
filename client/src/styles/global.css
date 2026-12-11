@@ -2079,6 +2079,14 @@ th {
     right: auto;
     bottom: 16px;
   }
+
+  .butterfly-pillars {
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    gap: 5px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
 }
 
 .service-tick-list {
