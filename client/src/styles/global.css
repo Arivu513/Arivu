@@ -2146,25 +2146,34 @@ th {
 
 @media (max-width: 859px) {
   .calm-sunrise-hero {
-    flex-direction: column;
-    align-items: stretch;
-    min-height: auto;
+    align-items: flex-start;
+    min-height: 680px;
   }
 
   .calm-sunrise-bg {
-    position: relative;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
     width: 100%;
-    height: 260px;
-    order: 2;
+    height: 400px;
+    background-position: center bottom;
   }
 
   .calm-sunrise-overlay {
-    display: none;
+    display: block;
+    background: linear-gradient(
+      180deg,
+      #F7EAEF 0%,
+      #F7EAEF 280px,
+      rgba(247, 234, 239, 0.88) 355px,
+      rgba(247, 234, 239, 0.25) 455px,
+      rgba(247, 234, 239, 0) 100%
+    );
   }
 
   .calm-sunrise-content {
-    order: 1;
-    padding: 36px 0 28px;
+    padding: 40px 0 280px;
   }
 }
 

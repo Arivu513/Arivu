@@ -64,8 +64,8 @@ export default function HomePage() {
         <div className="container">
           <div className="calm-sunrise-content">
             <h1>See Clearly. Feel Deeply. Shine Within.</h1>
-            <p style={{ marginBottom: 26, fontSize: '1.05rem', lineHeight: 1.7, color: 'var(--color-charcoal)', maxWidth: 540 }}>
-              ARIVU offers confidential psychotherapy, counselling, school wellbeing programmes, and executive leadership coaching in Bengaluru. Rooted in clinical depth and human warmth, we support individuals, families, educators, and organisations in building emotional resilience and lasting transformation.
+            <p style={{ marginBottom: 26, fontSize: '1.05rem', lineHeight: 1.7, color: 'var(--color-charcoal)', maxWidth: 500 }}>
+              ARIVU offers confidential psychotherapy, counselling, school wellbeing programmes, and executive leadership coaching in Bengaluru—creating a calm space for lasting growth.
             </p>
             <a href="#how-we-work-together" className="btn btn-primary">
               Know More
