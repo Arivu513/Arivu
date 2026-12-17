@@ -75,7 +75,7 @@ export default function Layout({ children }) {
             <img
               src="/assets/images/arivu-new-web (1).png"
               alt="ARIVU — See | Feel | Shine"
-              style={{ width: 140, height: 'auto', maxHeight: 58, objectFit: 'contain' }}
+              style={{ width: 168, height: 'auto', maxHeight: 70, objectFit: 'contain' }}
             />
           </Link>
 
@@ -294,7 +294,7 @@ export default function Layout({ children }) {
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                     <circle cx="12" cy="10" r="3" />
                   </svg>
-                  <span>Arivu, 720, 8th Main Rd, next to DTDC, Dollar Layout, 3rd Phase, J. P. Nagar, Bengaluru, Karnataka 560078</span>
+                  <span>Arivu, 720, 8th Main Rd, next to DTDC, Dollar Layout, 3rd Phase, <span style={{ whiteSpace: 'nowrap' }}>JP Nagar</span>, Bengaluru, Karnataka 560078</span>
                 </a>
               </p>
               <p style={{ marginBottom: 14, display: 'flex', flexDirection: 'column', gap: 6 }}>

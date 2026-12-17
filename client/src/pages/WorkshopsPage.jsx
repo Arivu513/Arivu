@@ -80,14 +80,27 @@ export default function WorkshopsPage() {
                         <circle cx="12" cy="10" r="3" />
                       </svg>
                       <span>
-                        {ev.mode === 'Offline' ? (
-                          ev.venue
-                        ) : ev.meetingLink ? (
-                          <a href={ev.meetingLink} target="_blank" rel="noopener noreferrer">
-                            Online
-                          </a>
+                        {ev.mode === 'Online' ? (
+                          ev.meetingLink ? (
+                            <a href={ev.meetingLink} target="_blank" rel="noopener noreferrer">
+                              Online
+                            </a>
+                          ) : (
+                            'Online'
+                          )
+                        ) : ev.mode === 'Online & Offline' ? (
+                          <>
+                            {ev.venue} ·{' '}
+                            {ev.meetingLink ? (
+                              <a href={ev.meetingLink} target="_blank" rel="noopener noreferrer">
+                                Online
+                              </a>
+                            ) : (
+                              'Online'
+                            )}
+                          </>
                         ) : (
-                          'Online'
+                          ev.venue
                         )}
                       </span>
                     </p>

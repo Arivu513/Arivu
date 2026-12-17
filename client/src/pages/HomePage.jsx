@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import SeoHead from '../components/SeoHead';
 import FaqAccordion from '../components/FaqAccordion';
-import ButterflyHero from '../components/ButterflyHero';
+// import ButterflyHero from '../components/ButterflyHero';
 import TestimonialsCarousel from '../components/TestimonialsCarousel';
 import { getClassifiedEvents } from '../data/events';
 import { getBlogPosts } from '../data/blogs';
@@ -21,6 +21,25 @@ const HOME_FAQS = [
   },
 ];
 
+function renderEventVenue(ev) {
+  const onlineNode = ev.meetingLink ? (
+    <a href={ev.meetingLink} target="_blank" rel="noopener noreferrer">
+      Online
+    </a>
+  ) : (
+    'Online'
+  );
+  if (ev.mode === 'Online') return onlineNode;
+  if (ev.mode === 'Online & Offline') {
+    return (
+      <>
+        {ev.venue} · {onlineNode}
+      </>
+    );
+  }
+  return ev.venue;
+}
+
 export default function HomePage() {
   const upcomingEvents = getClassifiedEvents().upcoming;
   const visibleEvents = upcomingEvents.slice(0, 3);
@@ -34,8 +53,26 @@ export default function HomePage() {
         canonicalPath="/"
       />
 
-      {/* 1. 3D Three.js Butterfly Welcome Banner */}
+      {/* 1. 3D Three.js Butterfly Welcome Banner (Hidden — uncomment below and its import above to restore)
       <ButterflyHero />
+      */}
+
+      {/* 1. Calm Sunrise Welcome Hero */}
+      <section className="calm-sunrise-hero" aria-label="Welcome">
+        <div className="calm-sunrise-bg" aria-hidden="true" />
+        <div className="calm-sunrise-overlay" aria-hidden="true" />
+        <div className="container">
+          <div className="calm-sunrise-content">
+            <h1>See Clearly. Feel Deeply. Shine Within.</h1>
+            <p style={{ marginBottom: 26, fontSize: '1.05rem', lineHeight: 1.7, color: 'var(--color-charcoal)', maxWidth: 540 }}>
+              ARIVU offers confidential psychotherapy, counselling, school wellbeing programmes, and executive leadership coaching in Bengaluru. Rooted in clinical depth and human warmth, we support individuals, families, educators, and organisations in building emotional resilience and lasting transformation.
+            </p>
+            <a href="#how-we-work-together" className="btn btn-primary">
+              Know More
+            </a>
+          </div>
+        </div>
+      </section>
 
       {/* 3. Practice Hero (Hidden — uncomment below to restore)
       <section className="hero" id="intro-hero">
@@ -109,11 +146,11 @@ export default function HomePage() {
                 Explore More
               </Link>
             </article>
-            <article className="card card-gold">
+            <article className="card card-lavender">
               <div className="card-icon" aria-hidden="true">🎓</div>
               <h3>For Institutions</h3>
               <p>Interactive mental health, resilience, and emotional regulation programmes for students, educators, and parents.</p>
-              <Link to="/educational-institutions" className="btn btn-secondary btn-sm" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>
+              <Link to="/educational-institutions" className="btn btn-primary btn-sm" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>
                 Explore More
               </Link>
             </article>
@@ -167,17 +204,7 @@ export default function HomePage() {
                           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                           <circle cx="12" cy="10" r="3" />
                         </svg>
-                        <span>
-                          {visibleEvents[0].mode === 'Offline' ? (
-                            visibleEvents[0].venue
-                          ) : visibleEvents[0].meetingLink ? (
-                            <a href={visibleEvents[0].meetingLink} target="_blank" rel="noopener noreferrer">
-                              Online
-                            </a>
-                          ) : (
-                            'Online'
-                          )}
-                        </span>
+                        <span>{renderEventVenue(visibleEvents[0])}</span>
                       </p>
                       <p style={{ marginBottom: 0 }}>{visibleEvents[0].description}</p>
                     </div>
@@ -210,17 +237,7 @@ export default function HomePage() {
                             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                             <circle cx="12" cy="10" r="3" />
                           </svg>
-                          <span>
-                            {ev.mode === 'Offline' ? (
-                              ev.venue
-                            ) : ev.meetingLink ? (
-                              <a href={ev.meetingLink} target="_blank" rel="noopener noreferrer">
-                                Online
-                              </a>
-                            ) : (
-                              'Online'
-                            )}
-                          </span>
+                          <span>{renderEventVenue(ev)}</span>
                         </p>
                         <p style={{ marginBottom: 18 }}>{ev.description}</p>
                         <Link to="/contact" className="btn btn-primary btn-sm" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>

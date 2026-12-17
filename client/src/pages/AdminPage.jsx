@@ -362,12 +362,12 @@ export default function AdminPage() {
       setFormError('Please fill in Title, Date, and Time.');
       return;
     }
-    if (form.mode === 'Offline' && !form.venue.trim()) {
-      setFormError('Please enter a Venue for an Offline event.');
+    if ((form.mode === 'Offline' || form.mode === 'Online & Offline') && !form.venue.trim()) {
+      setFormError('Please enter a Venue address.');
       return;
     }
-    if (form.mode === 'Online' && !form.meetingLink.trim()) {
-      setFormError('Please enter a Meeting Link for an Online event.');
+    if ((form.mode === 'Online' || form.mode === 'Online & Offline') && !form.meetingLink.trim()) {
+      setFormError('Please enter a Meeting Link.');
       return;
     }
 
@@ -989,10 +989,11 @@ export default function AdminPage() {
                           </div>
                           <div className="form-grid form-grid-2">
                             <div className="form-group">
-                              <label className="form-label" htmlFor="ev-mode">Mode (Offline / Online) *</label>
+                              <label className="form-label" htmlFor="ev-mode">Mode *</label>
                               <select id="ev-mode" className="form-control" value={form.mode} onChange={(e) => setForm({ ...form, mode: e.target.value })}>
                                 <option value="Offline">Offline</option>
                                 <option value="Online">Online</option>
+                                <option value="Online & Offline">Online &amp; Offline</option>
                               </select>
                             </div>
                             <div className="form-group">
@@ -1005,12 +1006,13 @@ export default function AdminPage() {
                               </select>
                             </div>
                           </div>
-                          {form.mode === 'Offline' ? (
+                          {(form.mode === 'Offline' || form.mode === 'Online & Offline') && (
                             <div className="form-group">
-                              <label className="form-label" htmlFor="ev-venue">Venue (Offline) *</label>
+                              <label className="form-label" htmlFor="ev-venue">Venue (Address) *</label>
                               <input id="ev-venue" type="text" className="form-control" value={form.venue} onChange={(e) => setForm({ ...form, venue: e.target.value })} />
                             </div>
-                          ) : (
+                          )}
+                          {(form.mode === 'Online' || form.mode === 'Online & Offline') && (
                             <div className="form-group">
                               <label className="form-label" htmlFor="ev-link">Meeting Link (Online) *</label>
                               <input id="ev-link" type="url" className="form-control" value={form.meetingLink} onChange={(e) => setForm({ ...form, meetingLink: e.target.value })} placeholder="https://meet.google.com/..." />

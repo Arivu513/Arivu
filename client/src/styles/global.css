@@ -34,7 +34,7 @@
 
   /* Layout & Spacing */
   --container-max: 1180px;
-  --header-height: 76px;
+  --header-height: 88px;
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 22px;
@@ -2086,6 +2086,85 @@ th {
     gap: 5px;
     flex-wrap: nowrap;
     white-space: nowrap;
+  }
+}
+
+.calm-sunrise-hero {
+  position: relative;
+  min-height: calc(100vh - var(--header-height));
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: #F7EAEF;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.calm-sunrise-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 62%;
+  background-image: url('/assets/images/hero-sunrise.jpg');
+  background-size: cover;
+  background-position: right center;
+  z-index: 1;
+}
+
+.calm-sunrise-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #F7EAEF 0%,
+    #F7EAEF 38%,
+    rgba(247, 234, 239, 0.92) 48%,
+    rgba(247, 234, 239, 0.45) 64%,
+    rgba(247, 234, 239, 0.05) 85%
+  );
+  z-index: 2;
+}
+
+.calm-sunrise-content {
+  position: relative;
+  z-index: 3;
+  max-width: 660px;
+  padding: 48px 0;
+}
+
+.calm-sunrise-content h1 {
+  font-size: clamp(1.75rem, 3.1vw, 2.75rem);
+  line-height: 1.2;
+  margin-bottom: 18px;
+}
+
+@media (min-width: 960px) {
+  .calm-sunrise-content h1 {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 859px) {
+  .calm-sunrise-hero {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: auto;
+  }
+
+  .calm-sunrise-bg {
+    position: relative;
+    width: 100%;
+    height: 260px;
+    order: 2;
+  }
+
+  .calm-sunrise-overlay {
+    display: none;
+  }
+
+  .calm-sunrise-content {
+    order: 1;
+    padding: 36px 0 28px;
   }
 }
 
